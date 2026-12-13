@@ -1838,17 +1838,11 @@
     window.speechSynthesis.speak(utter);
   }
 
-  let currentBlobUrl = null;
-
   async function speakFrench(text) {
     if (!text || !text.trim()) return;
     if (currentAudioPlayer) {
       currentAudioPlayer.pause();
       currentAudioPlayer = null;
-    }
-    if (currentBlobUrl) {
-      URL.revokeObjectURL(currentBlobUrl);
-      currentBlobUrl = null;
     }
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
@@ -1865,26 +1859,12 @@
       for (let i = 0; i < chunks.length; i++) {
         const q = encodeURIComponent(chunks[i]);
         const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=fr&client=gtx&q=${q}`;
-        const res = await fetch(url, { referrerPolicy: "no-referrer" });
-        if (!res.ok) throw new Error("TTS HTTP hatası: " + res.status);
-        const blob = await res.blob();
-        const blobUrl = URL.createObjectURL(blob);
-        currentBlobUrl = blobUrl;
-
         await new Promise((resolve, reject) => {
-          const audio = new Audio(blobUrl);
+          const audio = new Audio(url);
           audio.playbackRate = speechRate;
           currentAudioPlayer = audio;
-          audio.onended = () => {
-            URL.revokeObjectURL(blobUrl);
-            if (currentBlobUrl === blobUrl) currentBlobUrl = null;
-            resolve();
-          };
-          audio.onerror = () => {
-            URL.revokeObjectURL(blobUrl);
-            if (currentBlobUrl === blobUrl) currentBlobUrl = null;
-            reject(new Error("TTS ses akışı oynatılamadı"));
-          };
+          audio.onended = () => resolve();
+          audio.onerror = () => reject(new Error("TTS ses akışı yüklenemedi"));
           const playPromise = audio.play();
           if (playPromise !== undefined) {
             playPromise.catch(err => reject(err));
