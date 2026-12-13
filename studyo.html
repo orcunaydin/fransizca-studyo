@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
   <title>Fransızca Altyazı Çalışma Stüdyosu</title>
   <style>
     :root {
@@ -575,7 +576,6 @@
   };
 
   const OFFLINE_DICT = {
-    // Artikeller, Edatlar, Bağlaçlar, Zamirler
     "le": { lemma: "le", pos: "artikel (m)", tr: "belirli tanımlık (eril tekil)" },
     "la": { lemma: "la", pos: "artikel (f)", tr: "belirli tanımlık (dişil tekil)" },
     "les": { lemma: "les", pos: "artikel (çoğul)", tr: "belirli tanımlık (çoğul)" },
@@ -667,8 +667,6 @@
     "nos": { lemma: "nos", pos: "iyelik sıfatı (çoğul)", tr: "bizim (çoğul)" },
     "votre": { lemma: "votre", pos: "iyelik sıfatı", tr: "sizin" },
     "vos": { lemma: "vos", pos: "iyelik sıfatı (çoğul)", tr: "sizin (çoğul)" },
-
-    // Olumsuzluk, Miktar ve Zaman Zarfları
     "ne": { lemma: "ne", pos: "olumsuzluk", tr: "değil (olumsuzluk ön eki)" },
     "n": { lemma: "ne", pos: "olumsuzluk", tr: "değil" },
     "pas": { lemma: "pas", pos: "zarf / isim", tr: "değil / adım" },
@@ -738,8 +736,6 @@
     "honnêtement": { lemma: "honnêtement", pos: "zarf", tr: "dürüst olmak gerekirse" },
     "malheureusement": { lemma: "malheureusement", pos: "zarf", tr: "maalesef, ne yazık ki" },
     "heureusement": { lemma: "heureusement", pos: "zarf", tr: "neyse ki, iyi ki" },
-
-    // Temel Fiiller ve Çekimleri
     "être": { lemma: "être", pos: "fiil", tr: "olmak" },
     "suis": { lemma: "être", pos: "fiil (je)", tr: "ben ...-im (olmak)" },
     "es": { lemma: "être", pos: "fiil (tu)", tr: "sen ...-sin (olmak)" },
@@ -759,7 +755,6 @@
     "serait": { lemma: "être", pos: "fiil (cond.)", tr: "olurdu / olur" },
     "sois": { lemma: "être", pos: "fiil (emir/subj.)", tr: "ol!" },
     "soit": { lemma: "être", pos: "fiil (subj.)", tr: "olsun" },
-
     "avoir": { lemma: "avoir", pos: "fiil", tr: "sahip olmak / var" },
     "ai": { lemma: "avoir", pos: "fiil (je)", tr: "sahibim / var" },
     "as": { lemma: "avoir", pos: "fiil (tu)", tr: "sahipsin / var" },
@@ -776,7 +771,6 @@
     "aurez": { lemma: "avoir", pos: "fiil (futur)", tr: "sahip olacaksınız" },
     "aurais": { lemma: "avoir", pos: "fiil (cond.)", tr: "olurdum / sahip olurdum" },
     "aurait": { lemma: "avoir", pos: "fiil (cond.)", tr: "olurdu / sahip olurdu" },
-
     "aller": { lemma: "aller", pos: "fiil", tr: "gitmek" },
     "vais": { lemma: "aller", pos: "fiil (je)", tr: "gidiyorum / gideceğim" },
     "vas": { lemma: "aller", pos: "fiil (tu)", tr: "gidiyorsun" },
@@ -791,7 +785,6 @@
     "irai": { lemma: "aller", pos: "fiil (futur)", tr: "gideceğim" },
     "ira": { lemma: "aller", pos: "fiil (futur)", tr: "gidecek" },
     "irait": { lemma: "aller", pos: "fiil (cond.)", tr: "giderdi / iyi gider" },
-
     "faire": { lemma: "faire", pos: "fiil", tr: "yapmak, etmek" },
     "fais": { lemma: "faire", pos: "fiil (je/tu)", tr: "yapıyorum / yapıyorsun" },
     "fait": { lemma: "faire", pos: "fiil / ortac", tr: "yapıyor / yapılmış / gerçek" },
@@ -801,14 +794,12 @@
     "faisait": { lemma: "faire", pos: "fiil (imparfait)", tr: "yapıyordu" },
     "ferais": { lemma: "faire", pos: "fiil (cond.)", tr: "yapardım" },
     "ferait": { lemma: "faire", pos: "fiil (cond.)", tr: "yapardı" },
-
     "dire": { lemma: "dire", pos: "fiil", tr: "söylemek, demek" },
     "dis": { lemma: "dire", pos: "fiil (je/tu)", tr: "söylüyorum / söyle" },
     "dit": { lemma: "dire", pos: "fiil / ortac", tr: "söylüyor / söyledi" },
     "disait": { lemma: "dire", pos: "fiil (imparfait)", tr: "söylüyordu" },
     "dirais": { lemma: "dire", pos: "fiil (cond.)", tr: "derdim / söyleyebilirim" },
     "diraient": { lemma: "dire", pos: "fiil (cond.)", tr: "söyleyebilirler / derlerdi" },
-
     "pouvoir": { lemma: "pouvoir", pos: "fiil", tr: "-ebilmek, gücü yetmek" },
     "peux": { lemma: "pouvoir", pos: "fiil (je/tu)", tr: "yapabilirim / yapabilirsin" },
     "peut": { lemma: "pouvoir", pos: "fiil (il/elle)", tr: "yapabilir" },
@@ -821,7 +812,6 @@
     "pourrait": { lemma: "pouvoir", pos: "fiil (cond.)", tr: "yapabilirdi, olabilir" },
     "pourriez": { lemma: "pouvoir", pos: "fiil (cond.)", tr: "yapabilirsiniz (kibar)" },
     "pu": { lemma: "pouvoir", pos: "ortac (p.p.)", tr: "yapabilmiş" },
-
     "vouloir": { lemma: "vouloir", pos: "fiil", tr: "istemek" },
     "veux": { lemma: "vouloir", pos: "fiil (je/tu)", tr: "istiyorum / istiyorsun" },
     "veut": { lemma: "vouloir", pos: "fiil (il/elle)", tr: "istiyor" },
@@ -832,7 +822,6 @@
     "voulait": { lemma: "vouloir", pos: "fiil (imparfait)", tr: "istiyordu" },
     "voudrais": { lemma: "vouloir", pos: "fiil (cond.)", tr: "isterdim / istiyorum" },
     "voudrait": { lemma: "vouloir", pos: "fiil (cond.)", tr: "isterdi" },
-
     "savoir": { lemma: "savoir", pos: "fiil", tr: "bilmek" },
     "sais": { lemma: "savoir", pos: "fiil (je/tu)", tr: "biliyorum / biliyorsun" },
     "sait": { lemma: "savoir", pos: "fiil (il/elle)", tr: "biliyor" },
@@ -842,7 +831,6 @@
     "saviez": { lemma: "savoir", pos: "fiil (imparfait)", tr: "biliyordunuz" },
     "sauront": { lemma: "savoir", pos: "fiil (futur)", tr: "bilecekler, anlayacaklar" },
     "su": { lemma: "savoir", pos: "ortac (p.p.)", tr: "bilmiş" },
-
     "devoir": { lemma: "devoir", pos: "fiil / isim", tr: "zorunda olmak, -meli / ödev" },
     "dois": { lemma: "devoir", pos: "fiil (je/tu)", tr: "zorundayım / -meliyim" },
     "doit": { lemma: "devoir", pos: "fiil (il/elle)", tr: "zorunda / -meli" },
@@ -853,7 +841,6 @@
     "devrais": { lemma: "devoir", pos: "fiil (cond.)", tr: "-meliyim / -melisin" },
     "devrait": { lemma: "devoir", pos: "fiil (cond.)", tr: "-meli" },
     "devriez": { lemma: "devoir", pos: "fiil (cond.)", tr: "-melisiniz" },
-
     "voir": { lemma: "voir", pos: "fiil", tr: "görmek" },
     "vois": { lemma: "voir", pos: "fiil (je/tu)", tr: "görüyorum / görüyorsun" },
     "voit": { lemma: "voir", pos: "fiil (il/elle)", tr: "görüyor" },
@@ -861,68 +848,57 @@
     "voyez": { lemma: "voir", pos: "fiil (vous)", tr: "görüyorsunuz" },
     "voyais": { lemma: "voir", pos: "fiil (imparfait)", tr: "görüyordum" },
     "vu": { lemma: "voir", pos: "ortac (p.p.)", tr: "görmüş, görüldü" },
-
     "venir": { lemma: "venir", pos: "fiil", tr: "gelmek" },
     "viens": { lemma: "venir", pos: "fiil (je/tu)", tr: "geliyorum / gel" },
     "vient": { lemma: "venir", pos: "fiil (il/elle)", tr: "geliyor" },
     "venez": { lemma: "venir", pos: "fiil (vous)", tr: "geliyorsunuz / gelin" },
     "venu": { lemma: "venir", pos: "ortac (p.p.)", tr: "gelmiş" },
     "venue": { lemma: "venir", pos: "ortac (f)", tr: "gelmiş (kadın)" },
-
     "prendre": { lemma: "prendre", pos: "fiil", tr: "almak" },
     "prends": { lemma: "prendre", pos: "fiil (je/tu)", tr: "alıyorum / alıyorsun" },
     "prend": { lemma: "prendre", pos: "fiil (il/elle)", tr: "alıyor" },
     "prenez": { lemma: "prendre", pos: "fiil (vous)", tr: "alıyorsunuz / alın" },
     "prenais": { lemma: "prendre", pos: "fiil (imparfait)", tr: "alıyordum" },
     "pris": { lemma: "prendre", pos: "ortac (p.p.)", tr: "almış, alındı" },
-
     "donner": { lemma: "donner", pos: "fiil", tr: "vermek" },
     "donne": { lemma: "donner", pos: "fiil", tr: "veriyorum / veriyor / ver!" },
     "donné": { lemma: "donner", pos: "ortac (p.p.)", tr: "vermiş, verildi" },
-
     "mettre": { lemma: "mettre", pos: "fiil", tr: "koymak, giymek" },
     "mets": { lemma: "mettre", pos: "fiil (je/tu)", tr: "koyuyorum / koy!" },
     "met": { lemma: "mettre", pos: "fiil (il/elle)", tr: "koyuyor" },
     "mettez": { lemma: "mettre", pos: "fiil (vous)", tr: "koyun, giyin" },
     "mis": { lemma: "mettre", pos: "ortac (p.p.)", tr: "koymuş, giymiş" },
-
     "écrire": { lemma: "écrire", pos: "fiil", tr: "yazmak" },
     "écris": { lemma: "écrire", pos: "fiil (je/tu)", tr: "yazıyorum / yazıyorsun" },
     "écrit": { lemma: "écrire", pos: "fiil / ortac", tr: "yazıyor / yazılmış" },
     "écrivais": { lemma: "écrire", pos: "fiil (imparfait)", tr: "yazıyordum" },
     "écriviez": { lemma: "écrire", pos: "fiil (imparfait)", tr: "yazıyordunuz" },
-
     "lire": { lemma: "lire", pos: "fiil", tr: "okumak" },
     "lis": { lemma: "lire", pos: "fiil (je/tu)", tr: "okuyorum / okuyorsun" },
     "lisais": { lemma: "lire", pos: "fiil (imparfait)", tr: "okuyordum" },
     "lu": { lemma: "lire", pos: "ortac (p.p.)", tr: "okumuş, okundu" },
     "lus": { lemma: "lire", pos: "ortac (çoğul)", tr: "okunmuş" },
-
     "parler": { lemma: "parler", pos: "fiil", tr: "konuşmak" },
     "parle": { lemma: "parler", pos: "fiil", tr: "konuşuyorum / konuşuyor" },
     "parles": { lemma: "parler", pos: "fiil (tu)", tr: "konuşuyorsun" },
     "parlais": { lemma: "parler", pos: "fiil (imparfait)", tr: "konuşuyordum" },
     "parlait": { lemma: "parler", pos: "fiil (imparfait)", tr: "konuşuyordu" },
     "parlé": { lemma: "parler", pos: "ortac (p.p.)", tr: "konuşmuş" },
-
     "aimer": { lemma: "aimer", pos: "fiil", tr: "sevmek, hoşlanmak" },
     "aime": { lemma: "aimer", pos: "fiil", tr: "seviyorum / seviyor" },
     "aimes": { lemma: "aimer", pos: "fiil (tu)", tr: "seviyorsun" },
     "aimais": { lemma: "aimer", pos: "fiil (imparfait)", tr: "seviyordum" },
     "aimé": { lemma: "aimer", pos: "ortac (p.p.)", tr: "sevmiş, sevildi" },
-
     "penser": { lemma: "penser", pos: "fiil", tr: "düşünmek" },
     "pense": { lemma: "penser", pos: "fiil", tr: "düşünüyorum / düşünüyor" },
     "penses": { lemma: "penser", pos: "fiil (tu)", tr: "düşünüyorsun" },
     "pensons": { lemma: "penser", pos: "fiil (nous)", tr: "düşünüyoruz" },
     "pensais": { lemma: "penser", pos: "fiil (imparfait)", tr: "düşünüyordum" },
     "pensait": { lemma: "penser", pos: "fiil (imparfait)", tr: "düşünüyordu" },
-
     "croire": { lemma: "croire", pos: "fiil", tr: "inanmak, sanmak" },
     "crois": { lemma: "croire", pos: "fiil (je/tu)", tr: "inanıyorum / sanıyorum / inan!" },
     "croit": { lemma: "croire", pos: "fiil (il/elle)", tr: "inanıyor, sanıyor" },
     "croyais": { lemma: "croire", pos: "fiil (imparfait)", tr: "sanıyordum, inanıyordum" },
-
     "habiter": { lemma: "habiter", pos: "fiil", tr: "ikamet etmek, yaşamak" },
     "habite": { lemma: "habiter", pos: "fiil", tr: "yaşıyorum / yaşıyor" },
     "vivre": { lemma: "vivre", pos: "fiil", tr: "yaşamak" },
@@ -1064,8 +1040,6 @@
     "épouser": { lemma: "épouser", pos: "fiil", tr: "evlenmek" },
     "emménager": { lemma: "emménager", pos: "fiil", tr: "taşınmak (eve yerleşmek)" },
     "déménager": { lemma: "déménager", pos: "fiil", tr: "taşınmak (evden ayrılmak)" },
-
-    // İsimler ve Sıfatlar
     "mari": { lemma: "mari", pos: "isim (m)", tr: "koca, eş" },
     "femme": { lemma: "femme", pos: "isim (f)", tr: "kadın / eş, karı" },
     "fille": { lemma: "fille", pos: "isim (f)", tr: "kız / kız evlat" },
@@ -1694,12 +1668,10 @@
     vocabListEl.innerHTML = html;
   }
 
-  // Fare veya dokunmatik ile birden fazla kelime seçildiğinde kalıp olarak yakala
   readerPane.addEventListener("mouseup", function() {
     const sel = window.getSelection();
     if (!sel) return;
     const text = sel.toString().replace(/\s+/g, " ").trim();
-    // Parantez içindeki Türkçe çeviriyi hariç tut, en az 2 kelime içeren Fransızca seçimleri yakala
     if (text && text.includes(" ") && !text.startsWith("(") && text.length <= 90) {
       inspectSelectionOrWord(text, true);
     }
@@ -1709,7 +1681,6 @@
   document.addEventListener("click", async function(e) {
     const wordEl = e.target.closest(".word-token");
     if (wordEl) {
-      // Eğer kullanıcı sürükleyerek çok kelimeli seçim yaptıysa tek kelime tıklamasını yoksay
       const sel = window.getSelection();
       if (sel && sel.toString().trim().includes(" ")) return;
       inspectSelectionOrWord(wordEl.getAttribute("data-word"), false);
@@ -1787,7 +1758,7 @@
     }
   });
 
-  // --- 12. SESLİ OKUMA (ONLINE DOĞAL GOOGLE TTS + OFFLINE YEDEK) ---
+  // --- 12. SESLİ OKUMA (NO-REFERRER GOOGLE TTS + AKILLI YEREL SES SEÇİCİ) ---
   let currentAudioPlayer = null;
 
   function splitTextForTts(text, maxLen) {
@@ -1822,19 +1793,32 @@
     return parts;
   }
 
+  function pickBestFrenchVoice() {
+    if (!("speechSynthesis" in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    const frVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("fr"));
+    if (frVoices.length === 0) return null;
+    return (
+      frVoices.find(v => /natural|online|google|denise|henri|thomas|amelie|audrey/i.test(v.name)) ||
+      frVoices.find(v => v.lang.toLowerCase() === "fr-fr") ||
+      frVoices[0]
+    );
+  }
+
   function speakOfflineFallback(text) {
     if (!("speechSynthesis" in window)) {
-      statusMsg.textContent = "⚠️ Tarayıcınız çevrimdışı sesli okumayı desteklemiyor.";
+      statusMsg.textContent = "⚠️ Tarayıcınız sesli okumayı desteklemiyor.";
       return;
     }
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = "fr-FR";
     utter.rate = speechRate;
-    const voices = window.speechSynthesis.getVoices();
-    const frVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("fr"));
-    if (frVoice) utter.voice = frVoice;
-    statusMsg.textContent = "🔈 Çevrimdışı yerel ses motoru ile okunuyor...";
+    const bestVoice = pickBestFrenchVoice();
+    if (bestVoice) utter.voice = bestVoice;
+    statusMsg.textContent = bestVoice
+      ? `🔈 Yerel ses motoru ile okunuyor (${bestVoice.name})...`
+      : "🔈 Yerel ses motoru ile okunuyor...";
     window.speechSynthesis.speak(utter);
   }
 
@@ -1860,11 +1844,14 @@
         const q = encodeURIComponent(chunks[i]);
         const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=fr&client=gtx&q=${q}`;
         await new Promise((resolve, reject) => {
-          const audio = new Audio(url);
+          const audio = new Audio();
+          audio.referrerPolicy = "no-referrer";
+          audio.preload = "auto";
+          audio.src = url;
           audio.playbackRate = speechRate;
           currentAudioPlayer = audio;
           audio.onended = () => resolve();
-          audio.onerror = () => reject(new Error("TTS ses akışı yüklenemedi"));
+          audio.onerror = () => reject(new Error("TTS ses akışı engellendi"));
           const playPromise = audio.play();
           if (playPromise !== undefined) {
             playPromise.catch(err => reject(err));
@@ -1893,7 +1880,6 @@
     return "";
   }
 
-  // Hızlı Toplu Çeviri (25 cümleyi tek istekte birleştirerek 4-6 saniyede bitirir)
   document.getElementById("fastTranslateBtn").addEventListener("click", async function() {
     if (displaySentences.length === 0) {
       statusMsg.textContent = "⚠️ Önce bir altyazı dosyası yükleyin.";
@@ -1930,7 +1916,6 @@
             }
           });
         } else {
-          // Satır sayısı kayarsa bu paketi tek tek çevir
           for (const item of batch) {
             const singleTr = await translateTextOnline(item.fr);
             if (singleTr) {
@@ -1950,7 +1935,6 @@
     renderReader();
   });
 
-  // Tekil / Güvenli Çeviri (Yavaş mod)
   document.getElementById("safeTranslateBtn").addEventListener("click", async function() {
     if (displaySentences.length === 0) {
       statusMsg.textContent = "⚠️ Önce bir altyazı dosyası yükleyin.";
