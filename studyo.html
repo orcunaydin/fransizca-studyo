@@ -1,0 +1,2099 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fransızca Altyazı Çalışma Stüdyosu</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --panel: #171b24;
+      --panel-2: #1f2430;
+      --border: #2b3242;
+      --text: #e6e9ef;
+      --muted: #9aa3b2;
+      --accent: #5b8def;
+      --accent-hover: #4778db;
+      --new-word: #38bdf8;
+      --learning-word: #fb923c;
+      --known-word: #4ade80;
+      --phrase-color: #c084fc;
+      --tr-color: #cbd5e1;
+      --phonetic-color: #a5b4fc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 10;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .badge {
+      background: rgba(91,141,239,0.18);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    button, .file-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+    button:hover, .file-btn:hover {
+      border-color: var(--accent);
+      background: #252b3b;
+    }
+    button.primary, .file-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    button.primary:hover, .file-btn.primary:hover {
+      background: var(--accent-hover);
+    }
+    button.fast-tr {
+      background: rgba(74, 222, 128, 0.16);
+      border-color: rgba(74, 222, 128, 0.45);
+      color: #86efac;
+      font-weight: 600;
+    }
+    button.safe-tr {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+    }
+    button.backup-btn {
+      background: rgba(251, 146, 60, 0.14);
+      border-color: rgba(251, 146, 60, 0.38);
+      color: #fdba74;
+    }
+    input[type="file"] { display: none; }
+    .search-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      width: 155px;
+    }
+    .search-box:focus { outline: none; border-color: var(--accent); }
+
+    .status-bar {
+      background: #131720;
+      border-bottom: 1px solid var(--border);
+      padding: 6px 16px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .status-msg { color: #93c5fd; font-weight: 500; }
+
+    .main-layout {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      flex: 1;
+      overflow: hidden;
+    }
+    @media (max-width: 920px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 330px;
+      }
+    }
+
+    .reader-pane {
+      overflow-y: auto;
+      padding: 18px 22px 60px 22px;
+      scroll-behavior: smooth;
+    }
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      padding: 44px 24px;
+      text-align: center;
+      background: rgba(23, 27, 36, 0.6);
+      margin-top: 24px;
+      transition: all 0.2s;
+    }
+    .drop-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(91, 141, 239, 0.1);
+    }
+
+    .sentence-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      transition: border-color 0.15s;
+    }
+    .sentence-card:hover { border-color: #3b4459; }
+
+    .sentence-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .idx-pill {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--panel-2);
+      padding: 2px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+    .fr-line {
+      font-size: 17.5px;
+      line-height: 1.65;
+      flex: 1;
+    }
+    .tr-inline {
+      color: var(--tr-color);
+      font-size: 14.5px;
+      font-weight: 400;
+      margin-left: 6px;
+    }
+    .tr-hidden { display: none; }
+    .phonetic-line {
+      font-size: 13px;
+      color: var(--phonetic-color);
+      font-style: italic;
+      margin-top: 4px;
+      padding-left: 34px;
+    }
+    .card-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      padding: 4px 8px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    .word-token {
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 1px 2px;
+      transition: background 0.12s, color 0.12s;
+      display: inline;
+    }
+    .word-token:hover {
+      background: rgba(91, 141, 239, 0.28);
+      color: #fff;
+    }
+    .word-token.selected {
+      background: var(--accent);
+      color: #fff !important;
+    }
+    .word-token.status-new {
+      border-bottom: 2px solid var(--new-word);
+      color: #bae6fd;
+    }
+    .word-token.status-learning {
+      border-bottom: 2px solid var(--learning-word);
+      color: #fed7aa;
+    }
+    .word-token.status-known {
+      border-bottom: 1px dotted rgba(74, 222, 128, 0.45);
+    }
+    .phrase-mark {
+      border-bottom: 2px dashed var(--phrase-color);
+      background: rgba(192, 132, 252, 0.12);
+      border-radius: 4px;
+      padding: 1px 2px;
+    }
+
+    .inspector-pane {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 16px;
+      gap: 14px;
+    }
+    @media (max-width: 920px) {
+      .inspector-pane {
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+    }
+    .inspector-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .word-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      margin: 0 0 4px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .word-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .word-meaning {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: #86efac;
+      background: rgba(74, 222, 128, 0.1);
+      border: 1px solid rgba(74, 222, 128, 0.25);
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .custom-tr-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      margin-bottom: 8px;
+    }
+    .custom-tr-input:focus { outline: none; border-color: var(--accent); }
+    .status-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .status-btn {
+      justify-content: center;
+      font-size: 11.5px;
+      padding: 6px 4px;
+    }
+    .ext-links {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .ext-links a {
+      text-align: center;
+      text-decoration: none;
+      font-size: 11.5px;
+      color: var(--accent);
+      background: rgba(91,141,239,0.12);
+      border: 1px solid rgba(91,141,239,0.3);
+      padding: 6px 4px;
+      border-radius: 6px;
+    }
+    .ext-links a:hover { background: rgba(91,141,239,0.22); }
+
+    .vocab-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .vocab-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .vocab-item:hover { border-color: var(--border); }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px;
+    }
+    .dot.new { background: var(--new-word); }
+    .dot.learning { background: var(--learning-word); }
+    .dot.known { background: var(--known-word); }
+    .dot.phrase { background: var(--phrase-color); }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .paste-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .paste-modal.open { display: flex; }
+    .paste-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 640px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    textarea {
+      width: 100%;
+      height: 240px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: monospace;
+      font-size: 12.5px;
+    }
+    .studio-footer {
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      padding: 6px 16px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .studio-footer strong {
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span>🎬 Fransızca Altyazı Stüdyosu</span>
+    <span class="badge">Çevrimdışı + Kalıp &amp; Hızlı Çeviri • by Orçun AYDIN</span>
+  </div>
+  <div class="toolbar">
+    <label class="file-btn primary" for="srtFileInput">📂 .SRT / .VTT Yükle</label>
+    <input type="file" id="srtFileInput" accept=".srt,.vtt,.txt,text/plain" />
+    <button id="openPasteBtn" type="button">📋 Metin Yapıştır</button>
+    <button id="toggleMergeBtn" type="button" title="Parçalı satırları tam cümlede birleştir">🔗 Mod: Tam Cümleler</button>
+    <button id="toggleTrVisBtn" type="button" title="Türkçe çevirileri göster veya gizle">👁️ Çeviriler: Açık</button>
+    <button id="speedBtn" type="button">🐢 Hız: 1.0x</button>
+    <button id="fastTranslateBtn" type="button" class="fast-tr" title="İnternet varken 25'erli paketler halinde 4-6 saniyede çevirir">⚡ Hızlı Toplu Çeviri</button>
+    <button id="safeTranslateBtn" type="button" class="safe-tr" title="Tek tek güvenli modda çevirir">🐢 Tekil Çeviri</button>
+    <button id="exportTxtBtn" type="button">📥 .TXT İndir</button>
+    <button id="copyAllBtn" type="button">📄 Kopyala</button>
+    <button id="backupExportBtn" type="button" class="backup-btn" title="Tüm çevirileri ve kelime/kalıp havuzunu USB'ye yedekle">💾 Yedekle</button>
+    <label class="file-btn backup-btn" for="backupImportInput" title="USB'deki yedeği bu bilgisayara yükle">♻️ Geri Yükle</label>
+    <input type="file" id="backupImportInput" accept=".json,application/json" />
+    <input type="text" id="searchInput" class="search-box" placeholder="Cümle veya kelime ara..." />
+  </div>
+</header>
+
+<div class="status-bar">
+  <span id="statusMsg" class="status-msg">Hazır — Altyazı dosyanızı (.srt / .vtt) yükleyin. Tekil kelimelere tıklayabilir veya fareyle bir kalıp seçip havuza ekleyebilirsiniz.</span>
+  <span id="statsMsg">0 cümle | 0 kayıtlı öğe</span>
+</div>
+
+<div class="main-layout">
+  <div class="reader-pane" id="readerPane">
+    <div class="drop-zone" id="dropZone">
+      <h2 style="margin-top:0;">Altyazı Dosyanızı Buraya Sürükleyin veya Yukarıdan Seçin</h2>
+      <p style="color:var(--muted); max-width:580px; margin:0 auto 18px auto; line-height:1.55;">
+        Herhangi bir filmin <code>.srt</code> / <code>.vtt</code> dosyasını yükleyin. Tek kelimelere tıklayarak çevrimdışı sözlükten anlamını görebilir,
+        <strong>fareyle/parmakla birden fazla kelime seçerek</strong> (örn. <em>"dure à cuire"</em>, <em>"je suis d'accord"</em>) kalıp olarak havuzunuza kaydedebilirsiniz.
+      </p>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <label class="file-btn primary" for="srtFileInput">📂 Bilgisayardan Altyazı Seç</label>
+        <label class="file-btn backup-btn" for="backupImportInput">♻️ USB Yedeğini Geri Yükle</label>
+      </div>
+    </div>
+  </div>
+
+  <aside class="inspector-pane">
+    <div class="inspector-box" id="wordInspector">
+      <div style="color:var(--muted); font-size:13px; text-align:center; padding:16px 6px; line-height:1.5;">
+        <strong>Tekil Kelime:</strong> Herhangi bir kelimeye tıklayın.<br/>
+        <strong>Kalıp / Deyim:</strong> Cümle içindeki bir ifadeyi fareyle tarayıp seçin (<em>"dure à cuire"</em> gibi); otomatik olarak kalıp paneli açılır.
+      </div>
+    </div>
+
+    <div class="inspector-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong style="font-size:13.5px;">📚 Kelime & Kalıp Havuzum (<span id="poolCount">0</span>)</strong>
+        <button id="exportVocabBtn" type="button" style="padding:4px 8px; font-size:11px;">Listeyi İndir (.TXT)</button>
+      </div>
+      <div class="vocab-list" id="vocabList">
+        <div style="color:var(--muted); font-size:12px;">Henüz işaretlenmiş kelime veya kalıp yok.</div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<footer class="studio-footer">
+  <span>Tüm veriler yalnızca kendi tarayıcınızda saklanır · Sunucuya dosya yüklenmez.</span>
+  <strong>by Orçun AYDIN</strong>
+</footer>
+
+<div class="paste-modal" id="pasteModal">
+  <div class="paste-card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong>Altyazı (.SRT / .VTT) İçeriğini Yapıştırın</strong>
+      <button id="closePasteBtn" type="button">✕ Kapat</button>
+    </div>
+    <textarea id="pasteArea" placeholder="Altyazı dosyasının içeriğini buraya yapıştırın..."></textarea>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button id="processPasteBtn" type="button" class="primary">Metni İşle ve Yükle</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  // --- 1. GENİŞLETİLMİŞ ÇEVRİMDIŞI KELİME VE KALIP SÖZLÜĞÜ ---
+  const OFFLINE_PHRASES = {
+    "dure à cuire": { pos: "deyim / kalıp", tr: "çetin ceviz, kolay pes etmeyen" },
+    "dur à cuire": { pos: "deyim / kalıp", tr: "çetin ceviz, kolay pes etmeyen" },
+    "je suis d'accord": { pos: "kalıp ifade", tr: "katılıyorum, aynı fikirdeyim" },
+    "d'accord": { pos: "kalıp ifade", tr: "tamam, anlaştık, katılıyorum" },
+    "qu'est-ce que": { pos: "soru kalıbı", tr: "ne, nedir" },
+    "est-ce que": { pos: "soru kalıbı", tr: "-mi, -mı (soru eki)" },
+    "il y a": { pos: "kalıp ifade", tr: "var / ... önce (zaman)" },
+    "il n'y a pas": { pos: "kalıp ifade", tr: "yok" },
+    "en mesure de": { pos: "kalıp ifade", tr: "... yapabilecek durumda, muktedir" },
+    "droit au but": { pos: "deyim", tr: "doğrudan konuya / lafı dolandırmadan" },
+    "en train de": { pos: "kalıp ifade", tr: "... yapmakta olmak (şimdiki zaman vurgusu)" },
+    "avoir besoin de": { pos: "kalıp ifade", tr: "...-e ihtiyacı olmak" },
+    "besoin de": { pos: "kalıp ifade", tr: "...-e ihtiyaç" },
+    "avoir envie de": { pos: "kalıp ifade", tr: "canı istemek, arzulamak" },
+    "avoir peur": { pos: "kalıp ifade", tr: "korkmak" },
+    "avoir raison": { pos: "kalıp ifade", tr: "haklı olmak" },
+    "avoir tort": { pos: "kalıp ifade", tr: "haksız olmak" },
+    "faire semblant": { pos: "kalıp ifade", tr: "...-miş gibi yapmak, numara yapmak" },
+    "tout à l'heure": { pos: "zaman kalıbı", tr: "az önce / birazdan" },
+    "tout de suite": { pos: "zaman kalıbı", tr: "hemen, derhal" },
+    "tout à fait": { pos: "zarf kalıbı", tr: "kesinlikle, tamamen" },
+    "pas du tout": { pos: "olumsuzluk kalıbı", tr: "hiç de değil, kesinlikle hayır" },
+    "de rien": { pos: "nezaket kalıbı", tr: "bir şey değil, rica ederim" },
+    "s'il vous plaît": { pos: "nezaket kalıbı", tr: "lütfen (siz)" },
+    "s'il te plaît": { pos: "nezaket kalıbı", tr: "lütfen (sen)" },
+    "au fait": { pos: "bağlaç kalıbı", tr: "bu arada, sırası gelmişken" },
+    "en fait": { pos: "bağlaç kalıbı", tr: "aslında, doğrusu" },
+    "par hasard": { pos: "kalıp ifade", tr: "tesadüfen, şans eseri" },
+    "à peine": { pos: "zarf kalıbı", tr: "neredeyse hiç, zar zor, henüz" },
+    "bien sûr": { pos: "kalıp ifade", tr: "elbette, tabii ki" },
+    "sans doute": { pos: "kalıp ifade", tr: "şüphesiz, muhtemelen" },
+    "en train": { pos: "kalıp ifade", tr: "halinde, sırasında" },
+    "à propos": { pos: "kalıp ifade", tr: "bu arada, ... hakkında" },
+    "qu'il en soit ainsi": { pos: "kalıp ifade", tr: "öyle olsun, varsın öyle olsun" },
+    "tueur en série": { pos: "isim tamlaması", tr: "seri katil" },
+    "accord de non divulgation": { pos: "hukuk terimi", tr: "gizlilik sözleşmesi (NDA)" },
+    "salle de bains": { pos: "isim tamlaması", tr: "banyo / tuvalet" },
+    "sous le choc": { pos: "kalıp ifade", tr: "şok içinde, şokta" },
+    "à jeun": { pos: "kalıp ifade", tr: "ayık / aç karnına" },
+    "en retard": { pos: "kalıp ifade", tr: "geç kalmış" },
+    "à l'heure": { pos: "kalıp ifade", tr: "vaktinde, tam saatinde" },
+    "n'importe quoi": { pos: "kalıp ifade", tr: "saçmalık, herhangi bir şey" },
+    "n'importe qui": { pos: "kalıp ifade", tr: "herhangi biri" },
+    "n'importe où": { pos: "kalıp ifade", tr: "herhangi bir yer" },
+    "quand même": { pos: "kalıp ifade", tr: "yine de, buna rağmen" },
+    "quand-même": { pos: "kalıp ifade", tr: "yine de, buna rağmen" },
+    "par contre": { pos: "bağlaç kalıbı", tr: "buna karşılık, öte yandan" },
+    "en revanche": { pos: "bağlaç kalıbı", tr: "buna karşılık, öte yandan" },
+    "au moins": { pos: "kalıp ifade", tr: "en azından" },
+    "du moins": { pos: "kalıp ifade", tr: "en azından, hiç değilse" },
+    "de plus": { pos: "bağlaç kalıbı", tr: "ayrıca, üstelik" },
+    "en plus": { pos: "bağlaç kalıbı", tr: "üstelik, dahası" },
+    "tout le monde": { pos: "kalıp ifade", tr: "herkes" },
+    "quelque chose": { pos: "belgisiz zamir", tr: "bir şey" },
+    "quelqu'un": { pos: "belgisiz zamir", tr: "biri, birisi" },
+    "quelque part": { pos: "zarf kalıbı", tr: "bir yerlerde" }
+  };
+
+  const OFFLINE_DICT = {
+    // Artikeller, Edatlar, Bağlaçlar, Zamirler
+    "le": { lemma: "le", pos: "artikel (m)", tr: "belirli tanımlık (eril tekil)" },
+    "la": { lemma: "la", pos: "artikel (f)", tr: "belirli tanımlık (dişil tekil)" },
+    "les": { lemma: "les", pos: "artikel (çoğul)", tr: "belirli tanımlık (çoğul)" },
+    "l": { lemma: "le/la", pos: "artikel", tr: "belirli tanımlık (sesli harf önü)" },
+    "un": { lemma: "un", pos: "artikel (m)", tr: "bir (eril)" },
+    "une": { lemma: "une", pos: "artikel (f)", tr: "bir (dişil)" },
+    "des": { lemma: "des", pos: "artikel", tr: "bazı / belirsiz çoğul eki" },
+    "du": { lemma: "de + le", pos: "edat+artikel", tr: "-nın, -nin / biraz" },
+    "de": { lemma: "de", pos: "edat", tr: "-den, -dan / -nın, -nin" },
+    "d": { lemma: "de", pos: "edat", tr: "-den, -dan / -nın (sesli harf önü)" },
+    "au": { lemma: "à + le", pos: "edat+artikel", tr: "-e, -a / -de, -da" },
+    "aux": { lemma: "à + les", pos: "edat+artikel", tr: "-lere, -lara / -lerde" },
+    "à": { lemma: "à", pos: "edat", tr: "-e, -a / -de, -da" },
+    "avec": { lemma: "avec", pos: "edat", tr: "ile, birlikte" },
+    "sans": { lemma: "sans", pos: "edat", tr: "-sız, -siz, olmadan" },
+    "pour": { lemma: "pour", pos: "edat", tr: "için, amacıyla" },
+    "par": { lemma: "par", pos: "edat", tr: "tarafından, ile, üzerinden" },
+    "sur": { lemma: "sur", pos: "edat", tr: "üzerinde, hakkında" },
+    "sous": { lemma: "sous", pos: "edat", tr: "altında" },
+    "dans": { lemma: "dans", pos: "edat", tr: "içinde, -de, -da" },
+    "en": { lemma: "en", pos: "edat / zamir", tr: "-de, -da / ondan, bundan" },
+    "chez": { lemma: "chez", pos: "edat", tr: "-in evinde, yanında, nezdinde" },
+    "entre": { lemma: "entre", pos: "edat", tr: "arasında" },
+    "vers": { lemma: "vers", pos: "edat", tr: "-e doğru, sularında" },
+    "depuis": { lemma: "depuis", pos: "edat / zarf", tr: "-den beri" },
+    "pendant": { lemma: "pendant", pos: "edat", tr: "boyunca, sırasında" },
+    "avant": { lemma: "avant", pos: "edat / zarf", tr: "önce" },
+    "après": { lemma: "après", pos: "edat / zarf", tr: "sonra" },
+    "contre": { lemma: "contre", pos: "edat", tr: "karşı" },
+    "et": { lemma: "et", pos: "bağlaç", tr: "ve" },
+    "ou": { lemma: "ou", pos: "bağlaç", tr: "veya, ya da" },
+    "où": { lemma: "où", pos: "zarf / zamir", tr: "nerede, nereye / ki orada" },
+    "mais": { lemma: "mais", pos: "bağlaç", tr: "ama, fakat, lakin" },
+    "donc": { lemma: "donc", pos: "bağlaç", tr: "bu yüzden, öyleyse" },
+    "car": { lemma: "car", pos: "bağlaç", tr: "çünkü" },
+    "si": { lemma: "si", pos: "bağlaç / zarf", tr: "eğer / o kadar / evet" },
+    "que": { lemma: "que", pos: "bağlaç / zamir", tr: "ki, ne, kimi, neyi" },
+    "qu": { lemma: "que", pos: "bağlaç / zamir", tr: "ki, ne (sesli harf önü)" },
+    "qui": { lemma: "qui", pos: "zamir", tr: "kim, ki o" },
+    "quoi": { lemma: "quoi", pos: "zamir", tr: "ne" },
+    "dont": { lemma: "dont", pos: "zamir", tr: "ki onun, hakkında" },
+    "comme": { lemma: "comme", pos: "bağlaç / zarf", tr: "gibi, nasıl, mademki" },
+    "quand": { lemma: "quand", pos: "bağlaç / zarf", tr: "ne zaman, -dığı zaman" },
+    "lorsque": { lemma: "lorsque", pos: "bağlaç", tr: "-dığı zaman" },
+    "parce": { lemma: "parce que", pos: "bağlaç", tr: "çünkü" },
+    "alors": { lemma: "alors", pos: "zarf / bağlaç", tr: "o zaman, öyleyse, peki" },
+    "puis": { lemma: "puis", pos: "zarf / bağlaç", tr: "sonra, ardından" },
+    "je": { lemma: "je", pos: "kişi zamiri", tr: "ben" },
+    "j": { lemma: "je", pos: "kişi zamiri", tr: "ben" },
+    "tu": { lemma: "tu", pos: "kişi zamiri", tr: "sen" },
+    "il": { lemma: "il", pos: "kişi zamiri", tr: "o (eril)" },
+    "elle": { lemma: "elle", pos: "kişi zamiri", tr: "o (dişil)" },
+    "on": { lemma: "on", pos: "belgisiz zamir", tr: "biz / insan / herkes" },
+    "nous": { lemma: "nous", pos: "kişi zamiri", tr: "biz / bize / bizi" },
+    "vous": { lemma: "vous", pos: "kişi zamiri", tr: "siz / size / sizi" },
+    "ils": { lemma: "ils", pos: "kişi zamiri", tr: "onlar (eril)" },
+    "elles": { lemma: "elles", pos: "kişi zamiri", tr: "onlar (dişil)" },
+    "me": { lemma: "me", pos: "nesne zamiri", tr: "beni, bana" },
+    "m": { lemma: "me", pos: "nesne zamiri", tr: "beni, bana" },
+    "te": { lemma: "te", pos: "nesne zamiri", tr: "seni, sana" },
+    "t": { lemma: "te", pos: "nesne zamiri", tr: "seni, sana" },
+    "se": { lemma: "se", pos: "dönüşlü zamir", tr: "kendini, kendine" },
+    "s": { lemma: "se", pos: "dönüşlü zamir", tr: "kendini, kendine" },
+    "lui": { lemma: "lui", pos: "zamir", tr: "ona / o (vurgulu)" },
+    "leur": { lemma: "leur", pos: "zamir / iyelik", tr: "onlara / onların" },
+    "leurs": { lemma: "leur", pos: "iyelik sıfatı", tr: "onların (çoğul)" },
+    "moi": { lemma: "moi", pos: "vurgulu zamir", tr: "ben, bana, beni" },
+    "toi": { lemma: "toi", pos: "vurgulu zamir", tr: "sen, sana, seni" },
+    "eux": { lemma: "eux", pos: "vurgulu zamir", tr: "onlar" },
+    "y": { lemma: "y", pos: "zamir", tr: "oraya, orada, ona" },
+    "ça": { lemma: "cela / ça", pos: "işaret zamiri", tr: "bu, şu, o" },
+    "ce": { lemma: "ce", pos: "işaret sıfatı/zamiri", tr: "bu, şu" },
+    "cet": { lemma: "ce", pos: "işaret sıfatı (m)", tr: "bu, şu" },
+    "cette": { lemma: "ce", pos: "işaret sıfatı (f)", tr: "bu, şu (dişil)" },
+    "ces": { lemma: "ce", pos: "işaret sıfatı (çoğul)", tr: "bunlar, şunlar" },
+    "ceci": { lemma: "ceci", pos: "işaret zamiri", tr: "bu (şey)" },
+    "cela": { lemma: "cela", pos: "işaret zamiri", tr: "şu, o (şey)" },
+    "c": { lemma: "ce", pos: "işaret zamiri", tr: "bu, o (c'est)" },
+    "mon": { lemma: "mon", pos: "iyelik sıfatı (m)", tr: "benim" },
+    "ma": { lemma: "ma", pos: "iyelik sıfatı (f)", tr: "benim" },
+    "mes": { lemma: "mes", pos: "iyelik sıfatı (çoğul)", tr: "benim (çoğul)" },
+    "ton": { lemma: "ton", pos: "iyelik sıfatı (m)", tr: "senin" },
+    "ta": { lemma: "ta", pos: "iyelik sıfatı (f)", tr: "senin" },
+    "tes": { lemma: "tes", pos: "iyelik sıfatı (çoğul)", tr: "senin (çoğul)" },
+    "son": { lemma: "son", pos: "iyelik sıfatı (m)", tr: "onun (eril)" },
+    "sa": { lemma: "sa", pos: "iyelik sıfatı (f)", tr: "onun (dişil)" },
+    "ses": { lemma: "ses", pos: "iyelik sıfatı (çoğul)", tr: "onun (çoğul)" },
+    "notre": { lemma: "notre", pos: "iyelik sıfatı", tr: "bizim" },
+    "nos": { lemma: "nos", pos: "iyelik sıfatı (çoğul)", tr: "bizim (çoğul)" },
+    "votre": { lemma: "votre", pos: "iyelik sıfatı", tr: "sizin" },
+    "vos": { lemma: "vos", pos: "iyelik sıfatı (çoğul)", tr: "sizin (çoğul)" },
+
+    // Olumsuzluk, Miktar ve Zaman Zarfları
+    "ne": { lemma: "ne", pos: "olumsuzluk", tr: "değil (olumsuzluk ön eki)" },
+    "n": { lemma: "ne", pos: "olumsuzluk", tr: "değil" },
+    "pas": { lemma: "pas", pos: "zarf / isim", tr: "değil / adım" },
+    "plus": { lemma: "plus", pos: "zarf", tr: "daha, daha fazla / artık" },
+    "moins": { lemma: "moins", pos: "zarf", tr: "daha az / eksi" },
+    "jamais": { lemma: "jamais", pos: "zarf", tr: "asla, hiçbir zaman" },
+    "rien": { lemma: "rien", pos: "zamir", tr: "hiçbir şey" },
+    "personne": { lemma: "personne", pos: "zamir / isim", tr: "hiç kimse / kişi" },
+    "aucun": { lemma: "aucun", pos: "sıfat / zamir", tr: "hiçbir" },
+    "aucune": { lemma: "aucun", pos: "sıfat (f)", tr: "hiçbir" },
+    "tout": { lemma: "tout", pos: "sıfat / zamir / zarf", tr: "her şey, bütün, tüm" },
+    "tous": { lemma: "tout", pos: "sıfat / zamir", tr: "hepsi, bütün (eril çoğul)" },
+    "toute": { lemma: "tout", pos: "sıfat (f)", tr: "bütün, tüm (dişil)" },
+    "toutes": { lemma: "tout", pos: "sıfat (f çoğul)", tr: "bütün, tüm (dişil çoğul)" },
+    "chaque": { lemma: "chaque", pos: "sıfat", tr: "her" },
+    "autre": { lemma: "autre", pos: "sıfat / zamir", tr: "diğer, başka" },
+    "autres": { lemma: "autre", pos: "sıfat / zamir", tr: "diğerleri, başka" },
+    "quel": { lemma: "quel", pos: "soru sıfatı (m)", tr: "hangi, ne" },
+    "quelle": { lemma: "quel", pos: "soru sıfatı (f)", tr: "hangi, ne" },
+    "quels": { lemma: "quel", pos: "soru sıfatı", tr: "hangi (çoğul)" },
+    "quelles": { lemma: "quel", pos: "soru sıfatı", tr: "hangi (dişil çoğul)" },
+    "quelques": { lemma: "quelque", pos: "sıfat", tr: "birkaç, bazı" },
+    "plusieurs": { lemma: "plusieurs", pos: "sıfat / zamir", tr: "birkaç, birçok" },
+    "très": { lemma: "très", pos: "zarf", tr: "çok" },
+    "trop": { lemma: "trop", pos: "zarf", tr: "aşırı, fazla" },
+    "peu": { lemma: "peu", pos: "zarf", tr: "az, biraz" },
+    "beaucoup": { lemma: "beaucoup", pos: "zarf", tr: "çok, pek çok" },
+    "assez": { lemma: "assez", pos: "zarf", tr: "yeterince, oldukça" },
+    "tellement": { lemma: "tellement", pos: "zarf", tr: "o kadar, öylesine" },
+    "bien": { lemma: "bien", pos: "zarf", tr: "iyi, güzel, oldukça" },
+    "mal": { lemma: "mal", pos: "zarf / isim", tr: "kötü / ağrı, kötülük" },
+    "mieux": { lemma: "mieux", pos: "zarf", tr: "daha iyi" },
+    "pire": { lemma: "pire", pos: "sıfat", tr: "daha kötü, en kötü" },
+    "même": { lemma: "même", pos: "zarf / sıfat", tr: "hatta, bile / aynı" },
+    "aussi": { lemma: "aussi", pos: "zarf", tr: "de, da, ayrıca / o kadar" },
+    "encore": { lemma: "encore", pos: "zarf", tr: "hâlâ, yine, daha" },
+    "déjà": { lemma: "déjà", pos: "zarf", tr: "zaten, çoktan, daha önce" },
+    "toujours": { lemma: "toujours", pos: "zarf", tr: "her zaman, daima, hâlâ" },
+    "souvent": { lemma: "souvent", pos: "zarf", tr: "sık sık" },
+    "parfois": { lemma: "parfois", pos: "zarf", tr: "bazen, ara sıra" },
+    "maintenant": { lemma: "maintenant", pos: "zarf", tr: "şimdi" },
+    "aujourd'hui": { lemma: "aujourd'hui", pos: "zarf", tr: "bugün" },
+    "hier": { lemma: "hier", pos: "zarf", tr: "dün" },
+    "demain": { lemma: "demain", pos: "zarf", tr: "yarın" },
+    "bientôt": { lemma: "bientôt", pos: "zarf", tr: "yakında, az sonra" },
+    "tard": { lemma: "tard", pos: "zarf", tr: "geç" },
+    "tôt": { lemma: "tôt", pos: "zarf", tr: "erken" },
+    "vite": { lemma: "vite", pos: "zarf", tr: "hızlı, çabuk" },
+    "soudain": { lemma: "soudain", pos: "zarf", tr: "aniden, birdenbire" },
+    "enfin": { lemma: "enfin", pos: "zarf", tr: "nihayet, sonunda" },
+    "ensuite": { lemma: "ensuite", pos: "zarf", tr: "sonra, ardından" },
+    "pourquoi": { lemma: "pourquoi", pos: "soru zarfı", tr: "neden, niçin" },
+    "comment": { lemma: "comment", pos: "soru zarfı", tr: "nasıl" },
+    "combien": { lemma: "combien", pos: "soru zarfı", tr: "ne kadar, kaç" },
+    "ici": { lemma: "ici", pos: "zarf", tr: "burada, buraya" },
+    "là": { lemma: "là", pos: "zarf", tr: "orada, burada, işte" },
+    "dehors": { lemma: "dehors", pos: "zarf", tr: "dışarıda, dışarı" },
+    "dedans": { lemma: "dedans", pos: "zarf", tr: "içeride, içinde" },
+    "ensemble": { lemma: "ensemble", pos: "zarf", tr: "birlikte, beraber" },
+    "oui": { lemma: "oui", pos: "zarf", tr: "evet" },
+    "non": { lemma: "non", pos: "zarf", tr: "hayır" },
+    "peut-être": { lemma: "peut-être", pos: "zarf", tr: "belki" },
+    "vraiment": { lemma: "vraiment", pos: "zarf", tr: "gerçekten" },
+    "seulement": { lemma: "seulement", pos: "zarf", tr: "sadece, yalnızca" },
+    "sûrement": { lemma: "sûrement", pos: "zarf", tr: "kesinlikle, muhtemelen" },
+    "probablement": { lemma: "probablement", pos: "zarf", tr: "muhtemelen" },
+    "honnêtement": { lemma: "honnêtement", pos: "zarf", tr: "dürüst olmak gerekirse" },
+    "malheureusement": { lemma: "malheureusement", pos: "zarf", tr: "maalesef, ne yazık ki" },
+    "heureusement": { lemma: "heureusement", pos: "zarf", tr: "neyse ki, iyi ki" },
+
+    // Temel Fiiller ve Çekimleri
+    "être": { lemma: "être", pos: "fiil", tr: "olmak" },
+    "suis": { lemma: "être", pos: "fiil (je)", tr: "ben ...-im (olmak)" },
+    "es": { lemma: "être", pos: "fiil (tu)", tr: "sen ...-sin (olmak)" },
+    "est": { lemma: "être", pos: "fiil (il/elle)", tr: "o ...-dir (olmak)" },
+    "sommes": { lemma: "être", pos: "fiil (nous)", tr: "biz ...-iz (olmak)" },
+    "êtes": { lemma: "être", pos: "fiil (vous)", tr: "siz ...-siniz (olmak)" },
+    "sont": { lemma: "être", pos: "fiil (ils/elles)", tr: "onlar ...-dirler (olmak)" },
+    "étais": { lemma: "être", pos: "fiil (imparfait)", tr: "idim / idin" },
+    "était": { lemma: "être", pos: "fiil (imparfait)", tr: "idi" },
+    "étions": { lemma: "être", pos: "fiil (imparfait)", tr: "idik" },
+    "étiez": { lemma: "être", pos: "fiil (imparfait)", tr: "idiniz" },
+    "étaient": { lemma: "être", pos: "fiil (imparfait)", tr: "idiler" },
+    "été": { lemma: "être", pos: "ortac (p.p.)", tr: "olmuş" },
+    "serai": { lemma: "être", pos: "fiil (futur)", tr: "olacağım" },
+    "sera": { lemma: "être", pos: "fiil (futur)", tr: "olacak" },
+    "serais": { lemma: "être", pos: "fiil (cond.)", tr: "olurdum / olurdun" },
+    "serait": { lemma: "être", pos: "fiil (cond.)", tr: "olurdu / olur" },
+    "sois": { lemma: "être", pos: "fiil (emir/subj.)", tr: "ol!" },
+    "soit": { lemma: "être", pos: "fiil (subj.)", tr: "olsun" },
+
+    "avoir": { lemma: "avoir", pos: "fiil", tr: "sahip olmak / var" },
+    "ai": { lemma: "avoir", pos: "fiil (je)", tr: "sahibim / var" },
+    "as": { lemma: "avoir", pos: "fiil (tu)", tr: "sahipsin / var" },
+    "a": { lemma: "avoir", pos: "fiil (il/elle)", tr: "sahip / var" },
+    "avons": { lemma: "avoir", pos: "fiil (nous)", tr: "sahibiz / var" },
+    "avez": { lemma: "avoir", pos: "fiil (vous)", tr: "sahipsiniz / var" },
+    "ont": { lemma: "avoir", pos: "fiil (ils/elles)", tr: "sahipler / var" },
+    "avais": { lemma: "avoir", pos: "fiil (imparfait)", tr: "sahiptim / vardı" },
+    "avait": { lemma: "avoir", pos: "fiil (imparfait)", tr: "sahipti / vardı" },
+    "avaient": { lemma: "avoir", pos: "fiil (imparfait)", tr: "sahiplerdi / vardı" },
+    "eu": { lemma: "avoir", pos: "ortac (p.p.)", tr: "sahip olmuş" },
+    "aurai": { lemma: "avoir", pos: "fiil (futur)", tr: "sahip olacağım / olacak" },
+    "aura": { lemma: "avoir", pos: "fiil (futur)", tr: "olacak / sahip olacak" },
+    "aurez": { lemma: "avoir", pos: "fiil (futur)", tr: "sahip olacaksınız" },
+    "aurais": { lemma: "avoir", pos: "fiil (cond.)", tr: "olurdum / sahip olurdum" },
+    "aurait": { lemma: "avoir", pos: "fiil (cond.)", tr: "olurdu / sahip olurdu" },
+
+    "aller": { lemma: "aller", pos: "fiil", tr: "gitmek" },
+    "vais": { lemma: "aller", pos: "fiil (je)", tr: "gidiyorum / gideceğim" },
+    "vas": { lemma: "aller", pos: "fiil (tu)", tr: "gidiyorsun" },
+    "va": { lemma: "aller", pos: "fiil (il/elle)", tr: "gidiyor / iyi gidiyor" },
+    "allons": { lemma: "aller", pos: "fiil (nous)", tr: "gidiyoruz / hadi" },
+    "allez": { lemma: "aller", pos: "fiil (vous)", tr: "gidiyorsunuz / hadi" },
+    "vont": { lemma: "aller", pos: "fiil (ils/elles)", tr: "gidiyorlar" },
+    "allais": { lemma: "aller", pos: "fiil (imparfait)", tr: "gidiyordum" },
+    "allait": { lemma: "aller", pos: "fiil (imparfait)", tr: "gidiyordu" },
+    "allé": { lemma: "aller", pos: "ortac (p.p.)", tr: "gitmiş" },
+    "allée": { lemma: "aller", pos: "ortac (f)", tr: "gitmiş (kadın)" },
+    "irai": { lemma: "aller", pos: "fiil (futur)", tr: "gideceğim" },
+    "ira": { lemma: "aller", pos: "fiil (futur)", tr: "gidecek" },
+    "irait": { lemma: "aller", pos: "fiil (cond.)", tr: "giderdi / iyi gider" },
+
+    "faire": { lemma: "faire", pos: "fiil", tr: "yapmak, etmek" },
+    "fais": { lemma: "faire", pos: "fiil (je/tu)", tr: "yapıyorum / yapıyorsun" },
+    "fait": { lemma: "faire", pos: "fiil / ortac", tr: "yapıyor / yapılmış / gerçek" },
+    "faisons": { lemma: "faire", pos: "fiil (nous)", tr: "yapıyoruz" },
+    "faites": { lemma: "faire", pos: "fiil (vous)", tr: "yapıyorsunuz / yapın" },
+    "font": { lemma: "faire", pos: "fiil (ils)", tr: "yapıyorlar" },
+    "faisait": { lemma: "faire", pos: "fiil (imparfait)", tr: "yapıyordu" },
+    "ferais": { lemma: "faire", pos: "fiil (cond.)", tr: "yapardım" },
+    "ferait": { lemma: "faire", pos: "fiil (cond.)", tr: "yapardı" },
+
+    "dire": { lemma: "dire", pos: "fiil", tr: "söylemek, demek" },
+    "dis": { lemma: "dire", pos: "fiil (je/tu)", tr: "söylüyorum / söyle" },
+    "dit": { lemma: "dire", pos: "fiil / ortac", tr: "söylüyor / söyledi" },
+    "disait": { lemma: "dire", pos: "fiil (imparfait)", tr: "söylüyordu" },
+    "dirais": { lemma: "dire", pos: "fiil (cond.)", tr: "derdim / söyleyebilirim" },
+    "diraient": { lemma: "dire", pos: "fiil (cond.)", tr: "söyleyebilirler / derlerdi" },
+
+    "pouvoir": { lemma: "pouvoir", pos: "fiil", tr: "-ebilmek, gücü yetmek" },
+    "peux": { lemma: "pouvoir", pos: "fiil (je/tu)", tr: "yapabilirim / yapabilirsin" },
+    "peut": { lemma: "pouvoir", pos: "fiil (il/elle)", tr: "yapabilir" },
+    "pouvons": { lemma: "pouvoir", pos: "fiil (nous)", tr: "yapabiliriz" },
+    "pouvez": { lemma: "pouvoir", pos: "fiil (vous)", tr: "yapabilirsiniz" },
+    "peuvent": { lemma: "pouvoir", pos: "fiil (ils)", tr: "yapabilirler" },
+    "pouvais": { lemma: "pouvoir", pos: "fiil (imparfait)", tr: "yapabiliyordum" },
+    "pouvait": { lemma: "pouvoir", pos: "fiil (imparfait)", tr: "yapabiliyordu" },
+    "pourrais": { lemma: "pouvoir", pos: "fiil (cond.)", tr: "yapabilirdim" },
+    "pourrait": { lemma: "pouvoir", pos: "fiil (cond.)", tr: "yapabilirdi, olabilir" },
+    "pourriez": { lemma: "pouvoir", pos: "fiil (cond.)", tr: "yapabilirsiniz (kibar)" },
+    "pu": { lemma: "pouvoir", pos: "ortac (p.p.)", tr: "yapabilmiş" },
+
+    "vouloir": { lemma: "vouloir", pos: "fiil", tr: "istemek" },
+    "veux": { lemma: "vouloir", pos: "fiil (je/tu)", tr: "istiyorum / istiyorsun" },
+    "veut": { lemma: "vouloir", pos: "fiil (il/elle)", tr: "istiyor" },
+    "voulons": { lemma: "vouloir", pos: "fiil (nous)", tr: "istiyoruz" },
+    "voulez": { lemma: "vouloir", pos: "fiil (vous)", tr: "istiyorsunuz" },
+    "veulent": { lemma: "vouloir", pos: "fiil (ils)", tr: "istiyorlar" },
+    "voulais": { lemma: "vouloir", pos: "fiil (imparfait)", tr: "istiyordum" },
+    "voulait": { lemma: "vouloir", pos: "fiil (imparfait)", tr: "istiyordu" },
+    "voudrais": { lemma: "vouloir", pos: "fiil (cond.)", tr: "isterdim / istiyorum" },
+    "voudrait": { lemma: "vouloir", pos: "fiil (cond.)", tr: "isterdi" },
+
+    "savoir": { lemma: "savoir", pos: "fiil", tr: "bilmek" },
+    "sais": { lemma: "savoir", pos: "fiil (je/tu)", tr: "biliyorum / biliyorsun" },
+    "sait": { lemma: "savoir", pos: "fiil (il/elle)", tr: "biliyor" },
+    "savons": { lemma: "savoir", pos: "fiil (nous)", tr: "biliyoruz" },
+    "savez": { lemma: "savoir", pos: "fiil (vous)", tr: "biliyorsunuz" },
+    "savait": { lemma: "savoir", pos: "fiil (imparfait)", tr: "biliyordu" },
+    "saviez": { lemma: "savoir", pos: "fiil (imparfait)", tr: "biliyordunuz" },
+    "sauront": { lemma: "savoir", pos: "fiil (futur)", tr: "bilecekler, anlayacaklar" },
+    "su": { lemma: "savoir", pos: "ortac (p.p.)", tr: "bilmiş" },
+
+    "devoir": { lemma: "devoir", pos: "fiil / isim", tr: "zorunda olmak, -meli / ödev" },
+    "dois": { lemma: "devoir", pos: "fiil (je/tu)", tr: "zorundayım / -meliyim" },
+    "doit": { lemma: "devoir", pos: "fiil (il/elle)", tr: "zorunda / -meli" },
+    "devons": { lemma: "devoir", pos: "fiil (nous)", tr: "zorundayız / -meliyiz" },
+    "devez": { lemma: "devoir", pos: "fiil (vous)", tr: "zorundasınız / -melisiniz" },
+    "devais": { lemma: "devoir", pos: "fiil (imparfait)", tr: "zorundaydım" },
+    "devait": { lemma: "devoir", pos: "fiil (imparfait)", tr: "zorundaydı" },
+    "devrais": { lemma: "devoir", pos: "fiil (cond.)", tr: "-meliyim / -melisin" },
+    "devrait": { lemma: "devoir", pos: "fiil (cond.)", tr: "-meli" },
+    "devriez": { lemma: "devoir", pos: "fiil (cond.)", tr: "-melisiniz" },
+
+    "voir": { lemma: "voir", pos: "fiil", tr: "görmek" },
+    "vois": { lemma: "voir", pos: "fiil (je/tu)", tr: "görüyorum / görüyorsun" },
+    "voit": { lemma: "voir", pos: "fiil (il/elle)", tr: "görüyor" },
+    "voyons": { lemma: "voir", pos: "fiil (nous)", tr: "görüyoruz / bakalım" },
+    "voyez": { lemma: "voir", pos: "fiil (vous)", tr: "görüyorsunuz" },
+    "voyais": { lemma: "voir", pos: "fiil (imparfait)", tr: "görüyordum" },
+    "vu": { lemma: "voir", pos: "ortac (p.p.)", tr: "görmüş, görüldü" },
+
+    "venir": { lemma: "venir", pos: "fiil", tr: "gelmek" },
+    "viens": { lemma: "venir", pos: "fiil (je/tu)", tr: "geliyorum / gel" },
+    "vient": { lemma: "venir", pos: "fiil (il/elle)", tr: "geliyor" },
+    "venez": { lemma: "venir", pos: "fiil (vous)", tr: "geliyorsunuz / gelin" },
+    "venu": { lemma: "venir", pos: "ortac (p.p.)", tr: "gelmiş" },
+    "venue": { lemma: "venir", pos: "ortac (f)", tr: "gelmiş (kadın)" },
+
+    "prendre": { lemma: "prendre", pos: "fiil", tr: "almak" },
+    "prends": { lemma: "prendre", pos: "fiil (je/tu)", tr: "alıyorum / alıyorsun" },
+    "prend": { lemma: "prendre", pos: "fiil (il/elle)", tr: "alıyor" },
+    "prenez": { lemma: "prendre", pos: "fiil (vous)", tr: "alıyorsunuz / alın" },
+    "prenais": { lemma: "prendre", pos: "fiil (imparfait)", tr: "alıyordum" },
+    "pris": { lemma: "prendre", pos: "ortac (p.p.)", tr: "almış, alındı" },
+
+    "donner": { lemma: "donner", pos: "fiil", tr: "vermek" },
+    "donne": { lemma: "donner", pos: "fiil", tr: "veriyorum / veriyor / ver!" },
+    "donné": { lemma: "donner", pos: "ortac (p.p.)", tr: "vermiş, verildi" },
+
+    "mettre": { lemma: "mettre", pos: "fiil", tr: "koymak, giymek" },
+    "mets": { lemma: "mettre", pos: "fiil (je/tu)", tr: "koyuyorum / koy!" },
+    "met": { lemma: "mettre", pos: "fiil (il/elle)", tr: "koyuyor" },
+    "mettez": { lemma: "mettre", pos: "fiil (vous)", tr: "koyun, giyin" },
+    "mis": { lemma: "mettre", pos: "ortac (p.p.)", tr: "koymuş, giymiş" },
+
+    "écrire": { lemma: "écrire", pos: "fiil", tr: "yazmak" },
+    "écris": { lemma: "écrire", pos: "fiil (je/tu)", tr: "yazıyorum / yazıyorsun" },
+    "écrit": { lemma: "écrire", pos: "fiil / ortac", tr: "yazıyor / yazılmış" },
+    "écrivais": { lemma: "écrire", pos: "fiil (imparfait)", tr: "yazıyordum" },
+    "écriviez": { lemma: "écrire", pos: "fiil (imparfait)", tr: "yazıyordunuz" },
+
+    "lire": { lemma: "lire", pos: "fiil", tr: "okumak" },
+    "lis": { lemma: "lire", pos: "fiil (je/tu)", tr: "okuyorum / okuyorsun" },
+    "lisais": { lemma: "lire", pos: "fiil (imparfait)", tr: "okuyordum" },
+    "lu": { lemma: "lire", pos: "ortac (p.p.)", tr: "okumuş, okundu" },
+    "lus": { lemma: "lire", pos: "ortac (çoğul)", tr: "okunmuş" },
+
+    "parler": { lemma: "parler", pos: "fiil", tr: "konuşmak" },
+    "parle": { lemma: "parler", pos: "fiil", tr: "konuşuyorum / konuşuyor" },
+    "parles": { lemma: "parler", pos: "fiil (tu)", tr: "konuşuyorsun" },
+    "parlais": { lemma: "parler", pos: "fiil (imparfait)", tr: "konuşuyordum" },
+    "parlait": { lemma: "parler", pos: "fiil (imparfait)", tr: "konuşuyordu" },
+    "parlé": { lemma: "parler", pos: "ortac (p.p.)", tr: "konuşmuş" },
+
+    "aimer": { lemma: "aimer", pos: "fiil", tr: "sevmek, hoşlanmak" },
+    "aime": { lemma: "aimer", pos: "fiil", tr: "seviyorum / seviyor" },
+    "aimes": { lemma: "aimer", pos: "fiil (tu)", tr: "seviyorsun" },
+    "aimais": { lemma: "aimer", pos: "fiil (imparfait)", tr: "seviyordum" },
+    "aimé": { lemma: "aimer", pos: "ortac (p.p.)", tr: "sevmiş, sevildi" },
+
+    "penser": { lemma: "penser", pos: "fiil", tr: "düşünmek" },
+    "pense": { lemma: "penser", pos: "fiil", tr: "düşünüyorum / düşünüyor" },
+    "penses": { lemma: "penser", pos: "fiil (tu)", tr: "düşünüyorsun" },
+    "pensons": { lemma: "penser", pos: "fiil (nous)", tr: "düşünüyoruz" },
+    "pensais": { lemma: "penser", pos: "fiil (imparfait)", tr: "düşünüyordum" },
+    "pensait": { lemma: "penser", pos: "fiil (imparfait)", tr: "düşünüyordu" },
+
+    "croire": { lemma: "croire", pos: "fiil", tr: "inanmak, sanmak" },
+    "crois": { lemma: "croire", pos: "fiil (je/tu)", tr: "inanıyorum / sanıyorum / inan!" },
+    "croit": { lemma: "croire", pos: "fiil (il/elle)", tr: "inanıyor, sanıyor" },
+    "croyais": { lemma: "croire", pos: "fiil (imparfait)", tr: "sanıyordum, inanıyordum" },
+
+    "habiter": { lemma: "habiter", pos: "fiil", tr: "ikamet etmek, yaşamak" },
+    "habite": { lemma: "habiter", pos: "fiil", tr: "yaşıyorum / yaşıyor" },
+    "vivre": { lemma: "vivre", pos: "fiil", tr: "yaşamak" },
+    "vis": { lemma: "vivre", pos: "fiil (je/tu)", tr: "yaşıyorum / yaşıyorsun" },
+    "vit": { lemma: "vivre", pos: "fiil (il/elle)", tr: "yaşıyor" },
+    "vivent": { lemma: "vivre", pos: "fiil (ils)", tr: "yaşıyorlar" },
+    "mourir": { lemma: "mourir", pos: "fiil", tr: "ölmek" },
+    "meurt": { lemma: "mourir", pos: "fiil (il/elle)", tr: "ölüyor" },
+    "mort": { lemma: "mourir / mort", pos: "ortac / isim", tr: "ölmüş / ölüm" },
+    "morte": { lemma: "mourir", pos: "ortac (f)", tr: "ölmüş (dişil)" },
+    "tuer": { lemma: "tuer", pos: "fiil", tr: "öldürmek" },
+    "tué": { lemma: "tuer", pos: "ortac (p.p.)", tr: "öldürmüş, öldürüldü" },
+    "tuée": { lemma: "tuer", pos: "ortac (f)", tr: "öldürülmüş (dişil)" },
+    "mentir": { lemma: "mentir", pos: "fiil", tr: "yalan söylemek" },
+    "mens": { lemma: "mentir", pos: "fiil (je/tu)", tr: "yalan söylüyorum / söylüyorsun" },
+    "menti": { lemma: "mentir", pos: "ortac (p.p.)", tr: "yalan söylemiş" },
+    "dormir": { lemma: "dormir", pos: "fiil", tr: "uyumak" },
+    "dors": { lemma: "dormir", pos: "fiil (je/tu)", tr: "uyuyorum / uyuyorsun" },
+    "dort": { lemma: "dormir", pos: "fiil (il/elle)", tr: "uyuyor" },
+    "dormaient": { lemma: "dormir", pos: "fiil (imparfait)", tr: "uyuyorlardı" },
+    "dormais": { lemma: "dormir", pos: "fiil (imparfait)", tr: "uyuyordum" },
+    "manger": { lemma: "manger", pos: "fiil", tr: "yemek yemek" },
+    "boire": { lemma: "boire", pos: "fiil", tr: "içmek" },
+    "bu": { lemma: "boire", pos: "ortac (p.p.)", tr: "içmiş" },
+    "pleurer": { lemma: "pleurer", pos: "fiil", tr: "ağlamak" },
+    "pleurait": { lemma: "pleurer", pos: "fiil (imparfait)", tr: "ağlıyordu" },
+    "rire": { lemma: "rire", pos: "fiil", tr: "gülmek" },
+    "ris": { lemma: "rire", pos: "fiil (je/tu)", tr: "gülüyorum / gülüyorsun" },
+    "rit": { lemma: "rire", pos: "fiil", tr: "gülüyor / güldü" },
+    "attendre": { lemma: "attendre", pos: "fiil", tr: "beklemek" },
+    "attends": { lemma: "attendre", pos: "fiil (je/tu)", tr: "bekliyorum / bekle!" },
+    "attend": { lemma: "attendre", pos: "fiil (il/elle)", tr: "bekliyor" },
+    "comprendre": { lemma: "comprendre", pos: "fiil", tr: "anlamak" },
+    "comprends": { lemma: "comprendre", pos: "fiil (je/tu)", tr: "anlıyorum / anlıyorsun" },
+    "comprend": { lemma: "comprendre", pos: "fiil (il/elle)", tr: "anlıyor" },
+    "comprenez": { lemma: "comprendre", pos: "fiil (vous)", tr: "anlıyorsunuz" },
+    "compris": { lemma: "comprendre", pos: "ortac (p.p.)", tr: "anlaşıldı / anlamış" },
+    "connaître": { lemma: "connaître", pos: "fiil", tr: "tanımak, bilmek" },
+    "connais": { lemma: "connaître", pos: "fiil (je/tu)", tr: "tanıyorum / tanıyorsun" },
+    "connaît": { lemma: "connaître", pos: "fiil (il/elle)", tr: "tanıyor" },
+    "connaissent": { lemma: "connaître", pos: "fiil (ils)", tr: "tanıyorlar" },
+    "essayer": { lemma: "essayer", pos: "fiil", tr: "denemek, çabalamak" },
+    "essayons": { lemma: "essayer", pos: "fiil (nous)", tr: "deneyelim" },
+    "essaie": { lemma: "essayer", pos: "fiil", tr: "deniyorum / deniyor" },
+    "essayais": { lemma: "essayer", pos: "fiil (imparfait)", tr: "deniyordum" },
+    "décrire": { lemma: "décrire", pos: "fiil", tr: "tarif etmek, betimlemek" },
+    "offrir": { lemma: "offrir", pos: "fiil", tr: "sunmak, hediye etmek" },
+    "rencontrer": { lemma: "rencontrer", pos: "fiil", tr: "karşılaşmak, buluşmak, tanışmak" },
+    "rencontre": { lemma: "rencontrer", pos: "isim / fiil", tr: "karşılaşma / buluşuyor" },
+    "laisser": { lemma: "laisser", pos: "fiil", tr: "bırakmak, izin vermek" },
+    "laisse": { lemma: "laisser", pos: "fiil", tr: "bırak / bırakıyor" },
+    "laissé": { lemma: "laisser", pos: "ortac (p.p.)", tr: "bırakmış, bıraktı" },
+    "rester": { lemma: "rester", pos: "fiil", tr: "kalmak" },
+    "reste": { lemma: "rester", pos: "fiil / isim", tr: "kalıyor / geri kalan" },
+    "restes": { lemma: "rester", pos: "fiil (tu)", tr: "kalıyorsun" },
+    "partir": { lemma: "partir", pos: "fiil", tr: "gitmek, ayrılmak" },
+    "pars": { lemma: "partir", pos: "fiil (je/tu)", tr: "gidiyorum / gidiyorsun" },
+    "part": { lemma: "partir / part", pos: "fiil / isim", tr: "gidiyor / pay" },
+    "partie": { lemma: "partir / partie", pos: "ortac (f) / isim", tr: "gitmiş (kadın) / parça, bölüm" },
+    "arriver": { lemma: "arriver", pos: "fiil", tr: "varmak, gelmek, olmak" },
+    "arrive": { lemma: "arriver", pos: "fiil", tr: "geliyorum / oluyor" },
+    "arrivé": { lemma: "arriver", pos: "ortac (p.p.)", tr: "varmış, olmuş" },
+    "arrivée": { lemma: "arriver / arrivée", pos: "ortac (f) / isim", tr: "gelmiş / varış" },
+    "entrer": { lemma: "entrer", pos: "fiil", tr: "girmek" },
+    "entre": { lemma: "entrer / entre", pos: "fiil / edat", tr: "gir! / arasında" },
+    "sortir": { lemma: "sortir", pos: "fiil", tr: "çıkmak" },
+    "sors": { lemma: "sortir", pos: "fiil (je/tu)", tr: "çıkıyorum / çıkıyorsun" },
+    "sort": { lemma: "sortir / sort", pos: "fiil / isim", tr: "çıkıyor / kader" },
+    "sorti": { lemma: "sortir", pos: "ortac (p.p.)", tr: "çıkmış, çıkardım" },
+    "sortie": { lemma: "sortir / sortie", pos: "ortac (f) / isim", tr: "çıkmış / çıkış" },
+    "chercher": { lemma: "chercher", pos: "fiil", tr: "aramak" },
+    "cherche": { lemma: "chercher", pos: "fiil", tr: "arıyorum / arıyor" },
+    "cherches": { lemma: "chercher", pos: "fiil (tu)", tr: "arıyorsun" },
+    "cherchais": { lemma: "chercher", pos: "fiil (imparfait)", tr: "arıyordum" },
+    "trouver": { lemma: "trouver", pos: "fiil", tr: "bulmak" },
+    "trouvé": { lemma: "trouver", pos: "ortac (p.p.)", tr: "bulmuş, bulundu" },
+    "trouvée": { lemma: "trouver", pos: "ortac (f)", tr: "bulunmuş (dişil)" },
+    "aider": { lemma: "aider", pos: "fiil", tr: "yardım etmek" },
+    "aide": { lemma: "aider / aide", pos: "fiil / isim", tr: "yardım ediyor / yardım" },
+    "aidée": { lemma: "aider", pos: "ortac (f)", tr: "yardım edilmiş" },
+    "regarder": { lemma: "regarder", pos: "fiil", tr: "bakmak, izlemek" },
+    "regarde": { lemma: "regarder", pos: "fiil", tr: "bak! / bakıyor" },
+    "regardez": { lemma: "regarder", pos: "fiil (vous)", tr: "bakın!" },
+    "regardais": { lemma: "regarder", pos: "fiil (imparfait)", tr: "bakıyordum" },
+    "écouter": { lemma: "écouter", pos: "fiil", tr: "dinlemek" },
+    "écoutais": { lemma: "écouter", pos: "fiil (imparfait)", tr: "dinliyordum" },
+    "sembler": { lemma: "sembler", pos: "fiil", tr: "görünmek, gibi gelmek" },
+    "semble": { lemma: "sembler", pos: "fiil", tr: "görünüyor" },
+    "semblait": { lemma: "sembler", pos: "fiil (imparfait)", tr: "görünüyordu" },
+    "falloir": { lemma: "falloir", pos: "fiil", tr: "gerekmek" },
+    "faut": { lemma: "falloir", pos: "fiil (il faut)", tr: "gerekir, lazım" },
+    "manquer": { lemma: "manquer", pos: "fiil", tr: "özlemek, kaçırmak, eksik olmak" },
+    "manque": { lemma: "manquer / manque", pos: "fiil / isim", tr: "eksik / eksiklik" },
+    "manqué": { lemma: "manquer", pos: "ortac (p.p.)", tr: "özlemiş / kaçırmış" },
+    "cacher": { lemma: "cacher", pos: "fiil", tr: "saklamak, gizlemek" },
+    "montrer": { lemma: "montrer", pos: "fiil", tr: "göstermek" },
+    "montre": { lemma: "montrer", pos: "fiil", tr: "gösteriyorum / gösteriyor" },
+    "embrasser": { lemma: "embrasser", pos: "fiil", tr: "öpmek, kucaklamak" },
+    "embrassée": { lemma: "embrasser", pos: "ortac (f)", tr: "öptü (dişil nesne)" },
+    "mordre": { lemma: "mordre", pos: "fiil", tr: "ısırmak" },
+    "mordu": { lemma: "mordre", pos: "ortac (p.p.)", tr: "ısırmış" },
+    "mordue": { lemma: "mordre", pos: "ortac (f)", tr: "ısırmış (dişil)" },
+    "marcher": { lemma: "marcher", pos: "fiil", tr: "yürümek / çalışmak" },
+    "marchera": { lemma: "marcher", pos: "fiil (futur)", tr: "yürüyecek" },
+    "marché": { lemma: "marcher / marché", pos: "ortac / isim", tr: "çalıştı, işe yaradı / pazar" },
+    "bouger": { lemma: "bouger", pos: "fiil", tr: "hareket etmek, kıpırdamak" },
+    "nager": { lemma: "nager", pos: "fiil", tr: "yüzmek" },
+    "survivre": { lemma: "survivre", pos: "fiil", tr: "hayatta kalmak" },
+    "survécu": { lemma: "survivre", pos: "ortac (p.p.)", tr: "hayatta kalmış" },
+    "suffoquer": { lemma: "suffoquer", pos: "fiil", tr: "boğulmak, nefessiz kalmak" },
+    "avancer": { lemma: "avancer", pos: "fiil", tr: "ilerlemek" },
+    "avance": { lemma: "avancer / avance", pos: "fiil / isim", tr: "ilerliyor / avans" },
+    "revenir": { lemma: "revenir", pos: "fiil", tr: "geri dönmek" },
+    "reviens": { lemma: "revenir", pos: "fiil (je/tu)", tr: "geri dönüyorum / dönüyorsun" },
+    "revenu": { lemma: "revenir", pos: "ortac (p.p.)", tr: "geri dönmüş" },
+    "rapporter": { lemma: "rapporter", pos: "fiil", tr: "geri getirmek, bildirmek" },
+    "rapportez": { lemma: "rapporter", pos: "fiil (vous)", tr: "geri getirin" },
+    "signer": { lemma: "signer", pos: "fiil", tr: "imzalamak" },
+    "garder": { lemma: "garder", pos: "fiil", tr: "saklamak, korumak, tutmak" },
+    "terminer": { lemma: "terminer", pos: "fiil", tr: "bitirmek, tamamlamak" },
+    "termine": { lemma: "terminer", pos: "fiil", tr: "bitiriyorum / bitiriyor" },
+    "commencer": { lemma: "commencer", pos: "fiil", tr: "başlamak" },
+    "commencé": { lemma: "commencer", pos: "ortac (p.p.)", tr: "başlamış" },
+    "commence": { lemma: "commencer", pos: "fiil", tr: "başlıyorum / başlıyor" },
+    "oublier": { lemma: "oublier", pos: "fiil", tr: "unutmak" },
+    "oublié": { lemma: "oublier", pos: "ortac (p.p.)", tr: "unutmuş" },
+    "oublie": { lemma: "oublier", pos: "fiil", tr: "unutuyor / unut!" },
+    "répéter": { lemma: "répéter", pos: "fiil", tr: "tekrarlamak" },
+    "expliquer": { lemma: "expliquer", pos: "fiil", tr: "açıklamak" },
+    "vérifier": { lemma: "vérifier", pos: "fiil", tr: "kontrol etmek, doğrulamak" },
+    "vérifié": { lemma: "vérifier", pos: "ortac (p.p.)", tr: "kontrol ettim" },
+    "mériter": { lemma: "mériter", pos: "fiil", tr: "hak etmek" },
+    "mérites": { lemma: "mériter", pos: "fiil (tu)", tr: "hak ediyorsun" },
+    "mérite": { lemma: "mériter", pos: "fiil", tr: "hak ediyor" },
+    "détester": { lemma: "détester", pos: "fiil", tr: "nefret etmek" },
+    "déteste": { lemma: "détester", pos: "fiil", tr: "nefret ediyorum / ediyor" },
+    "détestes": { lemma: "détester", pos: "fiil (tu)", tr: "nefret ediyorsun" },
+    "détestais": { lemma: "détester", pos: "fiil (imparfait)", tr: "nefret ediyordum" },
+    "épouser": { lemma: "épouser", pos: "fiil", tr: "evlenmek" },
+    "emménager": { lemma: "emménager", pos: "fiil", tr: "taşınmak (eve yerleşmek)" },
+    "déménager": { lemma: "déménager", pos: "fiil", tr: "taşınmak (evden ayrılmak)" },
+
+    // İsimler ve Sıfatlar
+    "mari": { lemma: "mari", pos: "isim (m)", tr: "koca, eş" },
+    "femme": { lemma: "femme", pos: "isim (f)", tr: "kadın / eş, karı" },
+    "fille": { lemma: "fille", pos: "isim (f)", tr: "kız / kız evlat" },
+    "fils": { lemma: "fils", pos: "isim (m)", tr: "oğul, erkek evlat" },
+    "mère": { lemma: "mère", pos: "isim (f)", tr: "anne" },
+    "maman": { lemma: "maman", pos: "isim (f)", tr: "anneciğim, anne" },
+    "père": { lemma: "père", pos: "isim (m)", tr: "baba" },
+    "papa": { lemma: "papa", pos: "isim (m)", tr: "babacığım, baba" },
+    "sœur": { lemma: "sœur", pos: "isim (f)", tr: "kız kardeş" },
+    "enfant": { lemma: "enfant", pos: "isim (m/f)", tr: "çocuk" },
+    "enfants": { lemma: "enfant", pos: "isim (çoğul)", tr: "çocuklar" },
+    "bébé": { lemma: "bébé", pos: "isim (m)", tr: "bebek / sevgilim" },
+    "bébés": { lemma: "bébé", pos: "isim (çoğul)", tr: "bebekler" },
+    "jumeaux": { lemma: "jumeau", pos: "isim (m çoğul)", tr: "ikizler" },
+    "famille": { lemma: "famille", pos: "isim (f)", tr: "aile" },
+    "homme": { lemma: "homme", pos: "isim (m)", tr: "adam, erkek, insan" },
+    "hommes": { lemma: "homme", pos: "isim (çoğul)", tr: "erkekler, insanlar" },
+    "gens": { lemma: "gens", pos: "isim (çoğul)", tr: "insanlar" },
+    "monde": { lemma: "monde", pos: "isim (m)", tr: "dünya / insanlar, kalabalık" },
+    "vie": { lemma: "vie", pos: "isim (f)", tr: "hayat, yaşam" },
+    "mort": { lemma: "mort", pos: "isim (f) / sıfat", tr: "ölüm / ölü" },
+    "maison": { lemma: "maison", pos: "isim (f)", tr: "ev" },
+    "chambre": { lemma: "chambre", pos: "isim (f)", tr: "yatak odası, oda" },
+    "bureau": { lemma: "bureau", pos: "isim (m)", tr: "çalışma odası, ofis, masa" },
+    "appartement": { lemma: "appartement", pos: "isim (m)", tr: "daire, apartman dairesi" },
+    "porte": { lemma: "porte", pos: "isim (f) / fiil", tr: "kapı / giyiyor, taşıyor" },
+    "lit": { lemma: "lit", pos: "isim (m) / fiil", tr: "yatak / okuyor" },
+    "livre": { lemma: "livre", pos: "isim (m)", tr: "kitap" },
+    "livres": { lemma: "livre", pos: "isim (çoğul)", tr: "kitaplar" },
+    "roman": { lemma: "roman", pos: "isim (m)", tr: "roman" },
+    "romans": { lemma: "roman", pos: "isim (çoğul)", tr: "romanlar" },
+    "auteur": { lemma: "auteur", pos: "isim (m)", tr: "yazar" },
+    "auteurs": { lemma: "auteur", pos: "isim (çoğul)", tr: "yazarlar" },
+    "autrice": { lemma: "autrice", pos: "isim (f)", tr: "kadın yazar" },
+    "autrices": { lemma: "autrice", pos: "isim (f çoğul)", tr: "kadın yazarlar" },
+    "manuscrit": { lemma: "manuscrit", pos: "isim (m)", tr: "el yazması, taslak metin" },
+    "manuscrits": { lemma: "manuscrit", pos: "isim (çoğul)", tr: "el yazmaları" },
+    "autobiographie": { lemma: "autobiographie", pos: "isim (f)", tr: "otobiyografi" },
+    "histoire": { lemma: "histoire", pos: "isim (f)", tr: "hikâye, öykü / tarih" },
+    "histoires": { lemma: "histoire", pos: "isim (çoğul)", tr: "hikâyeler" },
+    "mot": { lemma: "mot", pos: "isim (m)", tr: "kelime, sözcük" },
+    "mots": { lemma: "mot", pos: "isim (çoğul)", tr: "kelimeler, sözler" },
+    "phrase": { lemma: "phrase", pos: "isim (f)", tr: "cümle" },
+    "phrases": { lemma: "phrase", pos: "isim (çoğul)", tr: "cümleler" },
+    "lettre": { lemma: "lettre", pos: "isim (f)", tr: "mektup / harf" },
+    "notes": { lemma: "note", pos: "isim (f çoğul)", tr: "notlar" },
+    "chapitre": { lemma: "chapitre", pos: "isim (m)", tr: "bölüm (kitap)" },
+    "vérité": { lemma: "vérité", pos: "isim (f)", tr: "gerçek, hakikat" },
+    "mensonge": { lemma: "mensonge", pos: "isim (m)", tr: "yalan" },
+    "secret": { lemma: "secret", pos: "isim (m) / sıfat", tr: "sır / gizli" },
+    "peur": { lemma: "peur", pos: "isim (f)", tr: "korku" },
+    "amour": { lemma: "amour", pos: "isim (m)", tr: "aşk, sevgi" },
+    "haine": { lemma: "haine", pos: "isim (f)", tr: "nefret" },
+    "sang": { lemma: "sang", pos: "isim (m)", tr: "kan" },
+    "couteau": { lemma: "couteau", pos: "isim (m)", tr: "bıçak" },
+    "accident": { lemma: "accident", pos: "isim (m)", tr: "kaza" },
+    "voiture": { lemma: "voiture", pos: "isim (f)", tr: "araba, otomobil" },
+    "lac": { lemma: "lac", pos: "isim (m)", tr: "göl" },
+    "canot": { lemma: "canot", pos: "isim (m)", tr: "kano, sandal" },
+    "eau": { lemma: "eau", pos: "isim (f)", tr: "su" },
+    "corps": { lemma: "corps", pos: "isim (m)", tr: "vücut, beden, ceset" },
+    "tête": { lemma: "tête", pos: "isim (f)", tr: "kafa, baş" },
+    "yeux": { lemma: "œil", pos: "isim (m çoğul)", tr: "gözler" },
+    "visage": { lemma: "visage", pos: "isim (m)", tr: "yüz, çehre" },
+    "main": { lemma: "main", pos: "isim (f)", tr: "el" },
+    "mains": { lemma: "main", pos: "isim (çoğul)", tr: "eller" },
+    "ventre": { lemma: "ventre", pos: "isim (m)", tr: "karın, göbek" },
+    "temps": { lemma: "temps", pos: "isim (m)", tr: "zaman / hava" },
+    "jour": { lemma: "jour", pos: "isim (m)", tr: "gün" },
+    "journée": { lemma: "journée", pos: "isim (f)", tr: "gün (süreç)" },
+    "nuit": { lemma: "nuit", pos: "isim (f)", tr: "gece" },
+    "soir": { lemma: "soir", pos: "isim (m)", tr: "akşam" },
+    "matin": { lemma: "matin", pos: "isim (m)", tr: "sabah" },
+    "an": { lemma: "an", pos: "isim (m)", tr: "yıl, sene" },
+    "ans": { lemma: "an", pos: "isim (çoğul)", tr: "yıllar, yaş" },
+    "année": { lemma: "année", pos: "isim (f)", tr: "yıl (süreç)" },
+    "mois": { lemma: "mois", pos: "isim (m)", tr: "ay" },
+    "semaine": { lemma: "semaine", pos: "isim (f)", tr: "hafta" },
+    "heure": { lemma: "heure", pos: "isim (f)", tr: "saat" },
+    "moment": { lemma: "moment", pos: "isim (m)", tr: "an, vakit" },
+    "fois": { lemma: "fois", pos: "isim (f)", tr: "kez, defa, sefer" },
+    "chose": { lemma: "chose", pos: "isim (f)", tr: "şey" },
+    "choses": { lemma: "chose", pos: "isim (çoğul)", tr: "şeyler" },
+    "truc": { lemma: "truc", pos: "isim (m)", tr: "şey, zımbırtı" },
+    "travail": { lemma: "travail", pos: "isim (m)", tr: "iş, çalışma" },
+    "argent": { lemma: "argent", pos: "isim (m)", tr: "para / gümüş" },
+    "ville": { lemma: "ville", pos: "isim (f)", tr: "şehir, kent" },
+    "pays": { lemma: "pays", pos: "isim (m)", tr: "ülke" },
+    "chemin": { lemma: "chemin", pos: "isim (m)", tr: "yol" },
+    "route": { lemma: "route", pos: "isim (f)", tr: "yol, karayolu" },
+    "question": { lemma: "question", pos: "isim (f)", tr: "soru" },
+    "réponse": { lemma: "réponse", pos: "isim (f)", tr: "cevap, yanıt" },
+    "raison": { lemma: "raison", pos: "isim (f)", tr: "sebep, neden / hak" },
+    "idée": { lemma: "idée", pos: "isim (f)", tr: "fikir, düşünce" },
+    "esprit": { lemma: "esprit", pos: "isim (m)", tr: "zihin, akıl, ruh" },
+    "cœur": { lemma: "cœur", pos: "isim (m)", tr: "kalp, yürek" },
+    "âme": { lemma: "âme", pos: "isim (f)", tr: "ruh" },
+    "voix": { lemma: "voix", pos: "isim (f)", tr: "ses" },
+    "nom": { lemma: "nom", pos: "isim (m)", tr: "isim, ad, soyadı" },
+    "prix": { lemma: "prix", pos: "isim (m)", tr: "fiyat / ödül" },
+    "offre": { lemma: "offre", pos: "isim (f)", tr: "teklif" },
+    "contrat": { lemma: "contrat", pos: "isim (m)", tr: "sözleşme, kontrat" },
+    "police": { lemma: "police", pos: "isim (f)", tr: "polis" },
+    "médecin": { lemma: "médecin", pos: "isim (m)", tr: "doktor, hekim" },
+    "infirmière": { lemma: "infirmière", pos: "isim (f)", tr: "hemşire" },
+    "avocat": { lemma: "avocat", pos: "isim (m)", tr: "avukat" },
+    "bon": { lemma: "bon", pos: "sıfat (m)", tr: "iyi, güzel" },
+    "bonne": { lemma: "bon", pos: "sıfat (f)", tr: "iyi, güzel" },
+    "beau": { lemma: "beau", pos: "sıfat (m)", tr: "güzel, yakışıklı" },
+    "belle": { lemma: "beau", pos: "sıfat (f)", tr: "güzel" },
+    "grand": { lemma: "grand", pos: "sıfat (m)", tr: "büyük, uzun" },
+    "grande": { lemma: "grand", pos: "sıfat (f)", tr: "büyük, uzun" },
+    "petit": { lemma: "petit", pos: "sıfat (m)", tr: "küçük, ufak" },
+    "petite": { lemma: "petit", pos: "sıfat (f)", tr: "küçük, ufak" },
+    "nouveau": { lemma: "nouveau", pos: "sıfat (m)", tr: "yeni" },
+    "nouvelle": { lemma: "nouveau", pos: "sıfat (f)", tr: "yeni / haber" },
+    "vieux": { lemma: "vieux", pos: "sıfat (m)", tr: "eski, yaşlı" },
+    "vieille": { lemma: "vieux", pos: "sıfat (f)", tr: "eski, yaşlı" },
+    "seul": { lemma: "seul", pos: "sıfat (m)", tr: "yalnız, tek" },
+    "seule": { lemma: "seul", pos: "sıfat (f)", tr: "yalnız, tek" },
+    "vrai": { lemma: "vrai", pos: "sıfat (m)", tr: "gerçek, doğru" },
+    "vraie": { lemma: "vrai", pos: "sıfat (f)", tr: "gerçek, doğru" },
+    "faux": { lemma: "faux", pos: "sıfat (m)", tr: "yanlış, sahte" },
+    "fausse": { lemma: "faux", pos: "sıfat (f)", tr: "yanlış, sahte" },
+    "heureux": { lemma: "heureux", pos: "sıfat (m)", tr: "mutlu" },
+    "heureuse": { lemma: "heureux", pos: "sıfat (f)", tr: "mutlu" },
+    "triste": { lemma: "triste", pos: "sıfat", tr: "üzgün, hüzünlü" },
+    "fou": { lemma: "fou", pos: "sıfat (m)", tr: "deli, çılgın" },
+    "folle": { lemma: "fou", pos: "sıfat (f)", tr: "deli, çılgın" },
+    "méchant": { lemma: "méchant", pos: "sıfat / isim", tr: "kötü, zalim / kötü adam" },
+    "méchants": { lemma: "méchant", pos: "isim (çoğul)", tr: "kötü adamlar, kötüler" },
+    "diabolique": { lemma: "diabolique", pos: "sıfat", tr: "şeytani, çok kötü" },
+    "sombre": { lemma: "sombre", pos: "sıfat", tr: "karanlık, kasvetli" },
+    "célèbre": { lemma: "célèbre", pos: "sıfat", tr: "ünlü, meşhur" },
+    "célèbres": { lemma: "célèbre", pos: "sıfat (çoğul)", tr: "ünlü, meşhur" },
+    "désolé": { lemma: "désolé", pos: "sıfat (m)", tr: "üzgünüm, kusura bakma" },
+    "désolée": { lemma: "désolé", pos: "sıfat (f)", tr: "üzgünüm (kadın)" },
+    "merci": { lemma: "merci", pos: "ünlem", tr: "teşekkürler" },
+    "salut": { lemma: "salut", pos: "ünlem", tr: "selam, merhaba" },
+    "bonjour": { lemma: "bonjour", pos: "ünlem", tr: "günaydın, iyi günler" },
+    "pardon": { lemma: "pardon", pos: "ünlem", tr: "pardon, affedersiniz" },
+    "seigneur": { lemma: "seigneur", pos: "ünlem / isim", tr: "Tanrım! / efendi" },
+    "dieu": { lemma: "dieu", pos: "isim (m)", tr: "Tanrı, Allah" },
+    "merde": { lemma: "merde", pos: "ünlem (argo)", tr: "kahretsin, lanet olsun" },
+    "bordel": { lemma: "bordel", pos: "ünlem (argo)", tr: "kahretsin, lanet olsun" }
+  };
+
+  // --- 2. FRANSIZCA -> TÜRKÇE FONETİK OKUNUŞ MOTORU ---
+  function frenchToTurkishPhonetic(text) {
+    if (!text) return "";
+    let s = " " + text.toLowerCase() + " ";
+    s = s.replace(/[«»"“”]/g, "");
+    s = s.replace(/qu/g, "k");
+    s = s.replace(/gu([eiéèê])/g, "g$1");
+    s = s.replace(/ch/g, "ş");
+    s = s.replace(/ph/g, "f");
+    s = s.replace(/th/g, "t");
+    s = s.replace(/gn/g, "ny");
+    s = s.replace(/eau/g, "o");
+    s = s.replace(/au/g, "o");
+    s = s.replace(/ou/g, "u");
+    s = s.replace(/oi/g, "ua");
+    s = s.replace(/ai/g, "e");
+    s = s.replace(/ei/g, "e");
+    s = s.replace(/eu/g, "ö");
+    s = s.replace(/œu/g, "ö");
+    s = s.replace(/œ/g, "ö");
+    s = s.replace(/([aeo])ill/g, "$1y");
+    s = s.replace(/ill/g, "iy");
+    s = s.replace(/tion\b/g, "siyon");
+    s = s.replace(/sion\b/g, "ziyon");
+    s = s.replace(/([ae])([nm])([^aeiouéèêëîïôöûüùy])/g, "an$3");
+    s = s.replace(/on([^aeiouéèêëîïôöûüùy])/g, "on$1");
+    s = s.replace(/in([^aeiouéèêëîïôöûüùy])/g, "en$1");
+    s = s.replace(/un([^aeiouéèêëîïôöûüùy])/g, "ön$1");
+    s = s.replace(/ç/g, "s");
+    s = s.replace(/c([eiéèêy])/g, "s$1");
+    s = s.replace(/c/g, "k");
+    s = s.replace(/g([eiéèêy])/g, "j$1");
+    s = s.replace(/[éèêë]/g, "e");
+    s = s.replace(/[àâä]/g, "a");
+    s = s.replace(/[îï]/g, "i");
+    s = s.replace(/[ôö]/g, "o");
+    s = s.replace(/u/g, "ü");
+    s = s.replace(/[ûù]/g, "ü");
+    s = s.replace(/y/g, "i");
+    s = s.replace(/\bh/g, "");
+    s = s.replace(/([a-zöüşçğı])e\b/g, "$1");
+    s = s.replace(/([a-zöüşçğı])[stdxz]\b/g, "$1");
+    s = s.replace(/([bcdfgjklmnprstvz])\1/g, "$1");
+    s = s.replace(/\s+/g, " ").trim();
+    if (!s) return "";
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  // --- 3. DURUM VE YEREL HAFIZA ---
+  const STORAGE_VOCAB_KEY = "fr_studyo_vocab_v2";
+  const STORAGE_TR_CACHE_KEY = "fr_studyo_tr_cache_v2";
+  const STORAGE_WORD_CACHE_KEY = "fr_studyo_word_cache_v2";
+
+  let vocabPool = {};
+  let sentenceTrCache = {};
+  let wordTrCache = {};
+  try {
+    vocabPool = JSON.parse(localStorage.getItem(STORAGE_VOCAB_KEY) || "{}");
+    sentenceTrCache = JSON.parse(localStorage.getItem(STORAGE_TR_CACHE_KEY) || "{}");
+    wordTrCache = JSON.parse(localStorage.getItem(STORAGE_WORD_CACHE_KEY) || "{}");
+  } catch (e) {}
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_VOCAB_KEY, JSON.stringify(vocabPool));
+      localStorage.setItem(STORAGE_TR_CACHE_KEY, JSON.stringify(sentenceTrCache));
+      localStorage.setItem(STORAGE_WORD_CACHE_KEY, JSON.stringify(wordTrCache));
+    } catch (e) {}
+  }
+
+  let currentFileBaseName = "Fransizca_Altyazi";
+  let rawBlocks = [];
+  let displaySentences = [];
+  let mergeMode = true;
+  let showTranslations = true;
+  let speechRate = 1.0;
+  let currentPage = 1;
+  const PAGE_SIZE = 40;
+  let searchQuery = "";
+  let selectedKeyNorm = "";
+
+  // --- 4. DOM REFERANSLARI ---
+  const srtFileInput = document.getElementById("srtFileInput");
+  const backupImportInput = document.getElementById("backupImportInput");
+  const readerPane = document.getElementById("readerPane");
+  const dropZone = document.getElementById("dropZone");
+  const statusMsg = document.getElementById("statusMsg");
+  const statsMsg = document.getElementById("statsMsg");
+  const wordInspector = document.getElementById("wordInspector");
+  const vocabListEl = document.getElementById("vocabList");
+  const poolCountEl = document.getElementById("poolCount");
+  const searchInput = document.getElementById("searchInput");
+
+  // --- 5. SRT / VTT AYRIŞTIRICI VE CÜMLE BİRLEŞTİRİCİ ---
+  function cleanSubtitleLine(line) {
+    return line
+      .replace(/<[^>]*>/g, "")
+      .replace(/\{\\[^}]*\}/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function parseSrtContent(rawText) {
+    const text = rawText.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    const lines = text.split("\n");
+    const blocks = [];
+    let currentLines = [];
+
+    const timecodeRegex = /^\d{1,2}:\d{2}:\d{2}[,.]\d{3}\s*-->\s*\d{1,2}:\d{2}:\d{2}[,.]\d{3}/;
+    const indexRegex = /^\d+$/;
+
+    for (let i = 0; i < lines.length; i++) {
+      const trimmed = lines[i].trim();
+      if (!trimmed || trimmed === "WEBVTT") {
+        if (currentLines.length > 0) {
+          blocks.push(currentLines.join(" "));
+          currentLines = [];
+        }
+        continue;
+      }
+      if (indexRegex.test(trimmed) && currentLines.length === 0) continue;
+      if (timecodeRegex.test(trimmed)) continue;
+      const cleaned = cleanSubtitleLine(trimmed);
+      if (cleaned) currentLines.push(cleaned);
+    }
+    if (currentLines.length > 0) blocks.push(currentLines.join(" "));
+    return blocks;
+  }
+
+  function buildSentences(blocks, shouldMerge) {
+    if (!shouldMerge) {
+      return blocks.map((b, i) => ({ id: i + 1, fr: b }));
+    }
+    const merged = [];
+    let buffer = "";
+
+    for (let i = 0; i < blocks.length; i++) {
+      let part = blocks[i].trim();
+      if (!part) continue;
+
+      const isAllCaps = part.length > 2 && part === part.toUpperCase() && /[A-ZÀ-Ÿ]/.test(part);
+      const startsWithDash = /^[-–—]/.test(part);
+
+      if (buffer && (isAllCaps || startsWithDash)) {
+        merged.push(buffer.trim());
+        buffer = "";
+      }
+
+      if (!buffer) {
+        buffer = part;
+      } else {
+        if (buffer.endsWith("…") && part.startsWith("…")) {
+          buffer = buffer + " " + part.replace(/^…\s*/, "");
+        } else {
+          buffer = buffer + " " + part;
+        }
+      }
+
+      if (isAllCaps || /[.!?…»"]$/.test(buffer)) {
+        merged.push(buffer.trim());
+        buffer = "";
+      }
+    }
+    if (buffer.trim()) merged.push(buffer.trim());
+    return merged.map((fr, idx) => ({ id: idx + 1, fr }));
+  }
+
+  function sanitizeFileName(name) {
+    return name
+      .replace(/\.[^/.]+$/, "")
+      .replace(/[^a-zA-Z0-9À-ÖØ-öø-ÿ_-]+/g, "_")
+      .replace(/^_+|_+$/g, "") || "Fransizca_Altyazi";
+  }
+
+  function loadSubtitleText(rawText, fileName) {
+    const blocks = parseSrtContent(rawText);
+    if (!blocks || blocks.length === 0) {
+      statusMsg.textContent = "⚠️ Dosyada okunabilir altyazı metni bulunamadı.";
+      return;
+    }
+    currentFileBaseName = sanitizeFileName(fileName);
+    rawBlocks = blocks;
+    displaySentences = buildSentences(rawBlocks, mergeMode);
+    currentPage = 1;
+    statusMsg.textContent = `✅ Yüklendi: ${fileName} (${rawBlocks.length} ham blok → ${displaySentences.length} ${mergeMode ? "birleştirilmiş cümle" : "satır"})`;
+    renderReader();
+  }
+
+  // --- 6. DOSYA YÜKLEME VE SÜRÜKLE-BIRAK ---
+  function handleFileObject(file) {
+    if (!file) return;
+    if (file.name.toLowerCase().endsWith(".json")) {
+      handleBackupFile(file);
+      return;
+    }
+    statusMsg.textContent = `⏳ "${file.name}" okunuyor...`;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      const content = evt.target && evt.target.result ? String(evt.target.result) : "";
+      loadSubtitleText(content, file.name);
+      srtFileInput.value = "";
+    };
+    reader.onerror = function() {
+      statusMsg.textContent = "❌ Dosya okunurken tarayıcı hatası oluştu.";
+    };
+    reader.readAsText(file, "UTF-8");
+  }
+
+  srtFileInput.addEventListener("change", function(e) {
+    const file = e.target.files && e.target.files[0];
+    handleFileObject(file);
+  });
+
+  window.addEventListener("dragover", function(e) {
+    e.preventDefault();
+    if (dropZone) dropZone.classList.add("dragover");
+  });
+  window.addEventListener("dragleave", function(e) {
+    if (dropZone) dropZone.classList.remove("dragover");
+  });
+  window.addEventListener("drop", function(e) {
+    e.preventDefault();
+    if (dropZone) dropZone.classList.remove("dragover");
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file) handleFileObject(file);
+  });
+
+  // --- 7. YEDEKLEME VE GERİ YÜKLEME ---
+  document.getElementById("backupExportBtn").addEventListener("click", function() {
+    const backupData = {
+      app: "FransizcaAltyaziStudyosu",
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      fileBaseName: currentFileBaseName,
+      rawBlocks: rawBlocks,
+      vocabPool: vocabPool,
+      sentenceTrCache: sentenceTrCache,
+      wordTrCache: wordTrCache
+    };
+    const jsonStr = JSON.stringify(backupData, null, 2);
+    const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    const dateTag = new Date().toISOString().slice(0, 10);
+    a.download = `Fransizca_Studyo_Yedek_${dateTag}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    statusMsg.textContent = `💾 Yedek dosyası indirildi (${Object.keys(sentenceTrCache).length} cümle çevirisi, ${Object.keys(vocabPool).length} kelime/kalıp).`;
+  });
+
+  function handleBackupFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      try {
+        const parsed = JSON.parse(String(evt.target.result || "{}"));
+        if (!parsed || typeof parsed !== "object") throw new Error("Geçersiz format");
+        if (parsed.vocabPool) vocabPool = Object.assign({}, vocabPool, parsed.vocabPool);
+        if (parsed.sentenceTrCache) sentenceTrCache = Object.assign({}, sentenceTrCache, parsed.sentenceTrCache);
+        if (parsed.wordTrCache) wordTrCache = Object.assign({}, wordTrCache, parsed.wordTrCache);
+        if (Array.isArray(parsed.rawBlocks) && parsed.rawBlocks.length > 0) {
+          rawBlocks = parsed.rawBlocks;
+          currentFileBaseName = parsed.fileBaseName || currentFileBaseName;
+          displaySentences = buildSentences(rawBlocks, mergeMode);
+          currentPage = 1;
+        }
+        saveState();
+        renderVocabPool();
+        renderReader();
+        statusMsg.textContent = `♻️ Yedek geri yüklendi! (${Object.keys(sentenceTrCache).length} cümle çevirisi, ${Object.keys(vocabPool).length} kayıtlı öğe)`;
+      } catch (err) {
+        statusMsg.textContent = "❌ Yedek dosyası okunamadı.";
+      } finally {
+        backupImportInput.value = "";
+      }
+    };
+    reader.readAsText(file, "UTF-8");
+  }
+
+  backupImportInput.addEventListener("change", function(e) {
+    const file = e.target.files && e.target.files[0];
+    handleBackupFile(file);
+  });
+
+  // --- 8. KELİME VE KALIP AYRIŞTIRICI ---
+  function normalizeKey(raw) {
+    return raw
+      .toLowerCase()
+      .replace(/\s+/g, " ")
+      .replace(/^['’\-.,!?;:«»"“”]+|['’\-.,!?;:«»"“”]+$/g, "")
+      .trim();
+  }
+
+  function tokenizeFrenchSentence(sentence) {
+    const regex = /([A-Za-zÀ-ÖØ-öø-ÿœŒæÆ]+)|([^A-Za-zÀ-ÖØ-öø-ÿœŒæÆ]+)/g;
+    let html = "";
+    let match;
+    while ((match = regex.exec(sentence)) !== null) {
+      const word = match[1];
+      const other = match[2];
+      if (word) {
+        const norm = normalizeKey(word);
+        const saved = vocabPool[norm];
+        let cls = "word-token";
+        if (saved && saved.status) cls += ` status-${saved.status}`;
+        if (norm && norm === selectedKeyNorm) cls += " selected";
+        html += `<span class="${cls}" data-word="${escapeHtml(word)}" data-norm="${escapeHtml(norm)}">${escapeHtml(word)}</span>`;
+      } else if (other) {
+        html += escapeHtml(other);
+      }
+    }
+    return html;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // --- 9. OKUYUCU EKRANINI ÇİZME ---
+  function getFilteredSentences() {
+    if (!searchQuery) return displaySentences;
+    const q = searchQuery.toLowerCase();
+    return displaySentences.filter(item => {
+      const tr = sentenceTrCache[item.fr] || "";
+      return item.fr.toLowerCase().includes(q) || tr.toLowerCase().includes(q);
+    });
+  }
+
+  function renderReader() {
+    const filtered = getFilteredSentences();
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = totalPages;
+
+    statsMsg.textContent = `${filtered.length} cümle | ${Object.keys(vocabPool).length} kayıtlı öğe`;
+
+    if (displaySentences.length === 0) return;
+
+    const start = (currentPage - 1) * PAGE_SIZE;
+    const slice = filtered.slice(start, start + PAGE_SIZE);
+
+    let html = "";
+    slice.forEach(item => {
+      const trText = sentenceTrCache[item.fr];
+      const phonetic = frenchToTurkishPhonetic(item.fr);
+      const trClass = showTranslations ? "tr-inline" : "tr-inline tr-hidden";
+      html += `
+        <div class="sentence-card" data-id="${item.id}">
+          <div class="sentence-top">
+            <span class="idx-pill">#${item.id}</span>
+            <div class="fr-line">
+              ${tokenizeFrenchSentence(item.fr)}
+              <span class="${trClass}" id="tr-span-${item.id}">${trText ? `(${escapeHtml(trText)})` : ""}</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="icon-btn speak-btn" data-text="${escapeHtml(item.fr)}" title="Fransızca Sesli Dinle">🔊</button>
+              <button type="button" class="icon-btn tr-one-btn" data-id="${item.id}" data-text="${escapeHtml(item.fr)}" title="Bu Cümleyi Türkçeye Çevir">🇹🇷</button>
+            </div>
+          </div>
+          <div class="phonetic-line">"${escapeHtml(phonetic)}"</div>
+        </div>
+      `;
+    });
+
+    if (totalPages > 1) {
+      html += `
+        <div class="pagination">
+          <button type="button" id="prevPageBtn" ${currentPage <= 1 ? "disabled" : ""}>◀ Önceki</button>
+          <span style="font-size:13px; color:var(--muted);">Sayfa ${currentPage} / ${totalPages}</span>
+          <button type="button" id="nextPageBtn" ${currentPage >= totalPages ? "disabled" : ""}>Sonraki ▶</button>
+        </div>
+      `;
+    }
+
+    readerPane.innerHTML = html;
+  }
+
+  // --- 10. TEKİL KELİME & KALIP İNCELEYİCİSİ ---
+  async function inspectSelectionOrWord(rawText, isPhrase) {
+    const normKey = normalizeKey(rawText);
+    if (!normKey) return;
+    selectedKeyNorm = normKey;
+
+    document.querySelectorAll(".word-token.selected").forEach(el => el.classList.remove("selected"));
+    if (!isPhrase) {
+      document.querySelectorAll(`.word-token[data-norm="${CSS.escape(normKey)}"]`).forEach(el => el.classList.add("selected"));
+    }
+
+    const phonetic = frenchToTurkishPhonetic(rawText);
+    const phraseEntry = OFFLINE_PHRASES[normKey];
+    const localEntry = !isPhrase ? OFFLINE_DICT[normKey] : null;
+    const cachedTr = wordTrCache[normKey];
+    const savedObj = vocabPool[normKey];
+    const savedStatus = savedObj ? savedObj.status : "";
+
+    let lemma = localEntry ? localEntry.lemma : rawText.trim();
+    let pos = phraseEntry ? phraseEntry.pos : (isPhrase ? "kalıp / ifade" : (localEntry ? localEntry.pos : "kelime"));
+    let meaning = savedObj && savedObj.tr
+      ? savedObj.tr
+      : (phraseEntry ? phraseEntry.tr : (localEntry ? localEntry.tr : (cachedTr || "Çeviri aranıyor...")));
+
+    renderInspectorPanel(rawText.trim(), normKey, lemma, pos, phonetic, meaning, savedStatus, isPhrase);
+
+    if (!phraseEntry && !localEntry && !cachedTr && !(savedObj && savedObj.tr)) {
+      try {
+        const fetched = await translateTextOnline(rawText.trim());
+        if (fetched) {
+          wordTrCache[normKey] = fetched;
+          saveState();
+          if (selectedKeyNorm === normKey) {
+            renderInspectorPanel(rawText.trim(), normKey, lemma, pos, phonetic, fetched, savedStatus, isPhrase);
+          }
+        } else {
+          renderInspectorPanel(rawText.trim(), normKey, lemma, pos, phonetic, "Çevrimdışı sözlükte yok — aşağıya kendi notunuzu yazıp kaydedebilirsiniz.", savedStatus, isPhrase);
+        }
+      } catch (err) {
+        renderInspectorPanel(rawText.trim(), normKey, lemma, pos, phonetic, "Çevrimdışı mod — aşağıya anlamını yazıp kaydedebilirsiniz.", savedStatus, isPhrase);
+      }
+    }
+  }
+
+  function renderInspectorPanel(rawText, normKey, lemma, pos, phonetic, meaning, savedStatus, isPhrase) {
+    const encoded = encodeURIComponent(lemma);
+    const cleanMeaningForInput = meaning.startsWith("Çeviri aranıyor") || meaning.startsWith("Çevrimdışı") ? "" : meaning;
+    wordInspector.innerHTML = `
+      <div class="word-title">
+        <span>${escapeHtml(rawText)}</span>
+        <button type="button" class="icon-btn speak-btn" data-text="${escapeHtml(rawText)}" title="Sesli Dinle">🔊 Dinle</button>
+      </div>
+      <div class="word-meta">
+        Tür: <strong>${escapeHtml(pos)}</strong> · Okunuş: <span style="color:var(--phonetic-color);">"${escapeHtml(phonetic)}"</span>
+      </div>
+      <div class="word-meaning">${escapeHtml(meaning)}</div>
+      <input type="text" id="customMeaningInput" class="custom-tr-input" value="${escapeHtml(cleanMeaningForInput)}" placeholder="Türkçe anlamını düzenleyin veya özel not ekleyin..." />
+      <div style="font-size:11.5px; color:var(--muted);">Havuza Kaydet (Kelime veya Kalıp Olarak):</div>
+      <div class="status-group">
+        <button type="button" class="status-btn set-status-btn" data-norm="${escapeHtml(normKey)}" data-raw="${escapeHtml(rawText)}" data-isphrase="${isPhrase ? '1' : '0'}" data-status="new" style="${savedStatus==='new' ? 'border-color:var(--new-word);color:var(--new-word);' : ''}">🔵 Yeni</button>
+        <button type="button" class="status-btn set-status-btn" data-norm="${escapeHtml(normKey)}" data-raw="${escapeHtml(rawText)}" data-isphrase="${isPhrase ? '1' : '0'}" data-status="learning" style="${savedStatus==='learning' ? 'border-color:var(--learning-word);color:var(--learning-word);' : ''}">🟠 Öğreniyorum</button>
+        <button type="button" class="status-btn set-status-btn" data-norm="${escapeHtml(normKey)}" data-raw="${escapeHtml(rawText)}" data-isphrase="${isPhrase ? '1' : '0'}" data-status="known" style="${savedStatus==='known' ? 'border-color:var(--known-word);color:var(--known-word);' : ''}">🟢 Biliyorum</button>
+      </div>
+      <div class="ext-links">
+        <a href="https://context.reverso.net/translation/french-turkish/${encoded}" target="_blank" rel="noopener">Reverso Bağlam ↗</a>
+        <a href="https://glosbe.com/fr/tr/${encoded}" target="_blank" rel="noopener">Glosbe (FR-TR) ↗</a>
+      </div>
+    `;
+  }
+
+  function renderVocabPool() {
+    const keys = Object.keys(vocabPool);
+    poolCountEl.textContent = keys.length;
+    statsMsg.textContent = `${getFilteredSentences().length} cümle | ${keys.length} kayıtlı öğe`;
+
+    if (keys.length === 0) {
+      vocabListEl.innerHTML = `<div style="color:var(--muted); font-size:12px;">Henüz işaretlenmiş kelime veya kalıp yok.</div>`;
+      return;
+    }
+
+    let html = "";
+    keys.reverse().forEach(k => {
+      const item = vocabPool[k];
+      const badge = item.isPhrase ? `<span style="color:var(--phrase-color); font-size:10.5px;">[kalıp]</span> ` : "";
+      html += `
+        <div class="vocab-item" data-norm="${escapeHtml(k)}" data-raw="${escapeHtml(item.raw || k)}" data-isphrase="${item.isPhrase ? '1' : '0'}">
+          <div>
+            <span class="dot ${item.isPhrase ? 'phrase' : (item.status || 'new')}"></span>
+            ${badge}<strong>${escapeHtml(item.raw || k)}</strong>
+            <span style="color:var(--muted); font-size:11.5px;"> — ${escapeHtml(item.tr || "")}</span>
+          </div>
+          <button type="button" class="icon-btn remove-vocab-btn" data-norm="${escapeHtml(k)}" title="Listeden Çıkar" style="padding:2px 6px;">✕</button>
+        </div>
+      `;
+    });
+    vocabListEl.innerHTML = html;
+  }
+
+  // Fare veya dokunmatik ile birden fazla kelime seçildiğinde kalıp olarak yakala
+  readerPane.addEventListener("mouseup", function() {
+    const sel = window.getSelection();
+    if (!sel) return;
+    const text = sel.toString().replace(/\s+/g, " ").trim();
+    // Parantez içindeki Türkçe çeviriyi hariç tut, en az 2 kelime içeren Fransızca seçimleri yakala
+    if (text && text.includes(" ") && !text.startsWith("(") && text.length <= 90) {
+      inspectSelectionOrWord(text, true);
+    }
+  });
+
+  // --- 11. MERKEZİ OLAY YAKALAYICI ---
+  document.addEventListener("click", async function(e) {
+    const wordEl = e.target.closest(".word-token");
+    if (wordEl) {
+      // Eğer kullanıcı sürükleyerek çok kelimeli seçim yaptıysa tek kelime tıklamasını yoksay
+      const sel = window.getSelection();
+      if (sel && sel.toString().trim().includes(" ")) return;
+      inspectSelectionOrWord(wordEl.getAttribute("data-word"), false);
+      return;
+    }
+
+    const speakEl = e.target.closest(".speak-btn");
+    if (speakEl) {
+      speakFrench(speakEl.getAttribute("data-text"));
+      return;
+    }
+
+    const trOneEl = e.target.closest(".tr-one-btn");
+    if (trOneEl) {
+      const id = trOneEl.getAttribute("data-id");
+      const txt = trOneEl.getAttribute("data-text");
+      trOneEl.textContent = "⏳";
+      const tr = await translateTextOnline(txt);
+      if (tr) {
+        sentenceTrCache[txt] = tr;
+        saveState();
+        const span = document.getElementById(`tr-span-${id}`);
+        if (span) {
+          span.textContent = `(${tr})`;
+          span.classList.remove("tr-hidden");
+        }
+      }
+      trOneEl.textContent = "🇹🇷";
+      return;
+    }
+
+    const statusBtn = e.target.closest(".set-status-btn");
+    if (statusBtn) {
+      const norm = statusBtn.getAttribute("data-norm");
+      const raw = statusBtn.getAttribute("data-raw");
+      const isPhrase = statusBtn.getAttribute("data-isphrase") === "1";
+      const status = statusBtn.getAttribute("data-status");
+      const inputEl = document.getElementById("customMeaningInput");
+      const trVal = inputEl ? inputEl.value.trim() : "";
+      vocabPool[norm] = { raw, tr: trVal, status, isPhrase };
+      saveState();
+      renderVocabPool();
+      renderReader();
+      inspectSelectionOrWord(raw, isPhrase);
+      statusMsg.textContent = `✅ "${raw}" ${isPhrase ? "kalıp olarak" : "kelime olarak"} havuza eklendi.`;
+      return;
+    }
+
+    const remBtn = e.target.closest(".remove-vocab-btn");
+    if (remBtn) {
+      e.stopPropagation();
+      const norm = remBtn.getAttribute("data-norm");
+      delete vocabPool[norm];
+      saveState();
+      renderVocabPool();
+      renderReader();
+      return;
+    }
+
+    const vocabItem = e.target.closest(".vocab-item");
+    if (vocabItem) {
+      const isPhrase = vocabItem.getAttribute("data-isphrase") === "1";
+      inspectSelectionOrWord(vocabItem.getAttribute("data-raw"), isPhrase);
+      return;
+    }
+
+    if (e.target.id === "prevPageBtn" && currentPage > 1) {
+      currentPage--;
+      renderReader();
+      readerPane.scrollTop = 0;
+    } else if (e.target.id === "nextPageBtn") {
+      currentPage++;
+      renderReader();
+      readerPane.scrollTop = 0;
+    }
+  });
+
+  // --- 12. SESLİ OKUMA (ONLINE DOĞAL GOOGLE TTS + OFFLINE YEDEK) ---
+  let currentAudioPlayer = null;
+
+  function splitTextForTts(text, maxLen) {
+    const clean = text.replace(/\s+/g, " ").trim();
+    if (clean.length <= maxLen) return [clean];
+    const parts = [];
+    const sentences = clean.match(/[^.!?]+[.!?]*/g) || [clean];
+    let current = "";
+    for (const s of sentences) {
+      if ((current + " " + s).trim().length <= maxLen) {
+        current = (current + " " + s).trim();
+      } else {
+        if (current) parts.push(current);
+        if (s.length <= maxLen) {
+          current = s.trim();
+        } else {
+          const words = s.trim().split(" ");
+          let chunk = "";
+          for (const w of words) {
+            if ((chunk + " " + w).trim().length <= maxLen) {
+              chunk = (chunk + " " + w).trim();
+            } else {
+              if (chunk) parts.push(chunk);
+              chunk = w;
+            }
+          }
+          current = chunk;
+        }
+      }
+    }
+    if (current) parts.push(current);
+    return parts;
+  }
+
+  function speakOfflineFallback(text) {
+    if (!("speechSynthesis" in window)) {
+      statusMsg.textContent = "⚠️ Tarayıcınız çevrimdışı sesli okumayı desteklemiyor.";
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "fr-FR";
+    utter.rate = speechRate;
+    const voices = window.speechSynthesis.getVoices();
+    const frVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("fr"));
+    if (frVoice) utter.voice = frVoice;
+    statusMsg.textContent = "🔈 Çevrimdışı yerel ses motoru ile okunuyor...";
+    window.speechSynthesis.speak(utter);
+  }
+
+  async function speakFrench(text) {
+    if (!text || !text.trim()) return;
+    if (currentAudioPlayer) {
+      currentAudioPlayer.pause();
+      currentAudioPlayer = null;
+    }
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+
+    if (!navigator.onLine) {
+      speakOfflineFallback(text);
+      return;
+    }
+
+    try {
+      const chunks = splitTextForTts(text, 180);
+      statusMsg.textContent = "🔊 Doğal Fransızca ses (Google TTS) ile okunuyor...";
+      for (let i = 0; i < chunks.length; i++) {
+        const q = encodeURIComponent(chunks[i]);
+        const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=fr&client=gtx&q=${q}`;
+        await new Promise((resolve, reject) => {
+          const audio = new Audio(url);
+          audio.playbackRate = speechRate;
+          currentAudioPlayer = audio;
+          audio.onended = () => resolve();
+          audio.onerror = () => reject(new Error("TTS ses akışı yüklenemedi"));
+          const playPromise = audio.play();
+          if (playPromise !== undefined) {
+            playPromise.catch(err => reject(err));
+          }
+        });
+      }
+    } catch (err) {
+      speakOfflineFallback(text);
+    }
+  }
+
+  // --- 13. ÇEVİRİ MOTORU (HIZLI PAKET MODU + TEKİL GÜVENLİ MOD) ---
+  async function translateTextOnline(frText) {
+    if (!frText) return "";
+    try {
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=fr&tl=tr&dt=t&q=${encodeURIComponent(frText)}`;
+      const res = await fetch(url);
+      if (!res.ok) return "";
+      const data = await res.json();
+      if (Array.isArray(data) && Array.isArray(data[0])) {
+        return data[0].map(part => part[0]).join("").trim();
+      }
+    } catch (e) {
+      return "";
+    }
+    return "";
+  }
+
+  // Hızlı Toplu Çeviri (25 cümleyi tek istekte birleştirerek 4-6 saniyede bitirir)
+  document.getElementById("fastTranslateBtn").addEventListener("click", async function() {
+    if (displaySentences.length === 0) {
+      statusMsg.textContent = "⚠️ Önce bir altyazı dosyası yükleyin.";
+      return;
+    }
+    const untranslated = displaySentences.filter(item => !sentenceTrCache[item.fr]);
+    if (untranslated.length === 0) {
+      statusMsg.textContent = "✅ Tüm cümleler zaten çevrilmiş ve yerel hafızada kayıtlı.";
+      return;
+    }
+
+    const btn = this;
+    btn.disabled = true;
+    showTranslations = true;
+    document.getElementById("toggleTrVisBtn").textContent = "👁️ Çeviriler: Açık";
+
+    const BATCH_SIZE = 25;
+    let doneCount = 0;
+
+    for (let i = 0; i < untranslated.length; i += BATCH_SIZE) {
+      const batch = untranslated.slice(i, i + BATCH_SIZE);
+      const joinedFr = batch.map(b => b.fr.replace(/\n+/g, " ")).join("\n");
+      statusMsg.textContent = `⚡ Hızlı Paket Çeviri: ${Math.min(i + BATCH_SIZE, untranslated.length)} / ${untranslated.length} cümle...`;
+
+      const joinedTr = await translateTextOnline(joinedFr);
+      if (joinedTr) {
+        const splitTr = joinedTr.split("\n");
+        if (splitTr.length === batch.length) {
+          batch.forEach((item, idx) => {
+            const cleanTr = splitTr[idx].trim();
+            if (cleanTr) {
+              sentenceTrCache[item.fr] = cleanTr;
+              doneCount++;
+            }
+          });
+        } else {
+          // Satır sayısı kayarsa bu paketi tek tek çevir
+          for (const item of batch) {
+            const singleTr = await translateTextOnline(item.fr);
+            if (singleTr) {
+              sentenceTrCache[item.fr] = singleTr;
+              doneCount++;
+            }
+          }
+        }
+        saveState();
+        renderReader();
+      }
+      await new Promise(r => setTimeout(r, 120));
+    }
+
+    btn.disabled = false;
+    statusMsg.textContent = `⚡ Hızlı çeviri tamamlandı! (${doneCount} cümle çevrildi ve hafızaya kaydedildi)`;
+    renderReader();
+  });
+
+  // Tekil / Güvenli Çeviri (Yavaş mod)
+  document.getElementById("safeTranslateBtn").addEventListener("click", async function() {
+    if (displaySentences.length === 0) {
+      statusMsg.textContent = "⚠️ Önce bir altyazı dosyası yükleyin.";
+      return;
+    }
+    const btn = this;
+    btn.disabled = true;
+    showTranslations = true;
+    document.getElementById("toggleTrVisBtn").textContent = "👁️ Çeviriler: Açık";
+    const total = displaySentences.length;
+
+    for (let i = 0; i < total; i++) {
+      const item = displaySentences[i];
+      if (!sentenceTrCache[item.fr]) {
+        statusMsg.textContent = `🐢 Tekil güvenli modda çevriliyor: ${i + 1} / ${total}...`;
+        const tr = await translateTextOnline(item.fr);
+        if (tr) {
+          sentenceTrCache[item.fr] = tr;
+          const liveSpan = document.getElementById(`tr-span-${item.id}`);
+          if (liveSpan) {
+            liveSpan.textContent = `(${tr})`;
+            liveSpan.classList.remove("tr-hidden");
+          }
+        }
+        if (i % 10 === 0) saveState();
+        await new Promise(r => setTimeout(r, 90));
+      }
+    }
+    saveState();
+    btn.disabled = false;
+    statusMsg.textContent = `✅ Tekil çeviri tamamlandı ve yerel hafızaya kaydedildi.`;
+    renderReader();
+  });
+
+  // --- 14. .TXT DIŞA AKTARMA ---
+  function buildFormattedTxt() {
+    const lines = [];
+    displaySentences.forEach(item => {
+      const tr = sentenceTrCache[item.fr] || "(Çeviri henüz alınmadı)";
+      const phon = frenchToTurkishPhonetic(item.fr);
+      lines.push(`${item.fr} - ${tr} - "${phon}"`);
+    });
+    return lines.join("\n\n");
+  }
+
+  document.getElementById("exportTxtBtn").addEventListener("click", function() {
+    if (displaySentences.length === 0) {
+      statusMsg.textContent = "⚠️ İndirilecek cümle bulunamadı. Önce altyazı yükleyin.";
+      return;
+    }
+    const content = buildFormattedTxt();
+    const blob = new Blob(["\uFEFF" + content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${currentFileBaseName}_Calisma_Notlari.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    statusMsg.textContent = `📥 ${currentFileBaseName}_Calisma_Notlari.txt indirildi!`;
+  });
+
+  document.getElementById("copyAllBtn").addEventListener("click", async function() {
+    if (displaySentences.length === 0) return;
+    const content = buildFormattedTxt();
+    try {
+      await navigator.clipboard.writeText(content);
+      statusMsg.textContent = "📋 Tüm metin (Fransızca - Türkçe - Okunuş) panoya kopyalandı!";
+    } catch (e) {
+      statusMsg.textContent = "⚠️ Panoya kopyalama izni engellendi, .TXT İndir butonunu kullanın.";
+    }
+  });
+
+  document.getElementById("exportVocabBtn").addEventListener("click", function() {
+    const keys = Object.keys(vocabPool);
+    if (keys.length === 0) {
+      statusMsg.textContent = "⚠️ Kelime ve kalıp havuzunuz henüz boş.";
+      return;
+    }
+    const lines = keys.map(k => {
+      const item = vocabPool[k];
+      const phon = frenchToTurkishPhonetic(item.raw || k);
+      const tag = item.isPhrase ? "[Kalıp] " : "";
+      return `${tag}${item.raw || k} - ${item.tr || ""} - "${phon}"`;
+    });
+    const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Fransizca_Kelime_ve_Kaliplarim.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  // --- 15. DİĞER ARAÇ ÇUBUĞU KONTROLLERİ ---
+  document.getElementById("toggleMergeBtn").addEventListener("click", function() {
+    mergeMode = !mergeMode;
+    this.textContent = mergeMode ? "🔗 Mod: Tam Cümleler" : "📑 Mod: Ham Satırlar";
+    if (rawBlocks.length > 0) {
+      displaySentences = buildSentences(rawBlocks, mergeMode);
+      currentPage = 1;
+      renderReader();
+    }
+  });
+
+  document.getElementById("toggleTrVisBtn").addEventListener("click", function() {
+    showTranslations = !showTranslations;
+    this.textContent = showTranslations ? "👁️ Çeviriler: Açık" : "🙈 Çeviriler: Gizli";
+    document.querySelectorAll(".tr-inline").forEach(el => {
+      if (showTranslations) el.classList.remove("tr-hidden");
+      else el.classList.add("tr-hidden");
+    });
+  });
+
+  document.getElementById("speedBtn").addEventListener("click", function() {
+    const rates = [1.0, 0.8, 0.6];
+    const nextIdx = (rates.indexOf(speechRate) + 1) % rates.length;
+    speechRate = rates[nextIdx];
+    this.textContent = `🐢 Hız: ${speechRate.toFixed(1)}x`;
+  });
+
+  searchInput.addEventListener("input", function() {
+    searchQuery = this.value.trim();
+    currentPage = 1;
+    renderReader();
+  });
+
+  const pasteModal = document.getElementById("pasteModal");
+  document.getElementById("openPasteBtn").addEventListener("click", () => pasteModal.classList.add("open"));
+  document.getElementById("closePasteBtn").addEventListener("click", () => pasteModal.classList.remove("open"));
+  document.getElementById("processPasteBtn").addEventListener("click", () => {
+    const txt = document.getElementById("pasteArea").value;
+    if (txt.trim()) {
+      loadSubtitleText(txt, "Yapistirilan_Altyazi");
+      pasteModal.classList.remove("open");
+    }
+  });
+
+  renderVocabPool();
+})();
+</script>
+</body>
+</html>

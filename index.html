@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fransızca Altyazı Çalışma Stüdyosu — Film ve Dizilerle Fransızca Öğrenin</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #141923;
+      --border: #252d3d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #5b8def;
+      --accent-2: #38bdf8;
+      --green: #4ade80;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top center, #172033 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 40px 20px 80px 20px;
+    }
+    header {
+      text-align: center;
+      padding: 36px 10px 44px 10px;
+    }
+    .pill {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent-2);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: clamp(28px, 4.5vw, 44px);
+      margin: 0 0 16px 0;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 17px;
+      max-width: 680px;
+      margin: 0 auto 30px auto;
+    }
+    .cta-group {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #3b82f6);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 16px;
+      padding: 14px 28px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(59, 130, 246, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(59, 130, 246, 0.45);
+    }
+    .btn-secondary {
+      background: var(--card);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 14px 24px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--accent); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 18px;
+      margin-top: 28px;
+    }
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .feature-icon {
+      font-size: 26px;
+      margin-bottom: 10px;
+      display: block;
+    }
+    .feature-card h3 {
+      margin: 0 0 8px 0;
+      font-size: 17px;
+      color: #fff;
+    }
+    .feature-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .steps-box {
+      margin-top: 44px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+    }
+    .steps-box h2 {
+      margin-top: 0;
+      font-size: 22px;
+    }
+    .step-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .step-item {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .step-num {
+      background: rgba(91, 141, 239, 0.2);
+      color: var(--accent);
+      font-weight: 700;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 13px;
+      margin-top: 2px;
+    }
+    footer {
+      text-align: center;
+      margin-top: 48px;
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .share-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .share-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      color: #f1f5f9;
+      background: var(--card);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+    .share-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .author-badge {
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="pill">Ücretsiz · Kurulumsuz · Çevrimdışı &amp; Çevrimiçi • by Orçun AYDIN</span>
+      <h1>Fransızca Altyazı Çalışma Stüdyosu</h1>
+      <p class="subtitle">
+        İzlediğiniz Fransızca film ve dizilerin <code>.srt</code> / <code>.vtt</code> altyazı dosyalarını saniyeler içinde
+        etkileşimli okuma metnine, doğal sesli telaffuz pratiğine ve kişisel kelime/kalıp havuzuna dönüştürün.
+      </p>
+      <div class="cta-group">
+        <a href="studyo.html" class="btn-primary">🚀 Stüdyoyu Başlat</a>
+        <a href="#nasil-calisir" class="btn-secondary">Nasıl Kullanılır?</a>
+      </div>
+    </header>
+
+    <section class="grid">
+      <div class="feature-card">
+        <span class="feature-icon">🔗</span>
+        <h3>Akıllı Cümle Birleştirme</h3>
+        <p>Altyazı dosyalarındaki zaman kodlarını temizler ve bölünmüş satırları tek bir akıcı Fransızca cümle haline getirir.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">🔊</span>
+        <h3>Hibrit Doğal Seslendirme</h3>
+        <p>İnternet bağlantısı varken Google Çeviri'nin doğal Fransızca sesini kullanır; çevrimdışıyken cihazınızın yerel ses motoruna geçer.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">🧩</span>
+        <h3>Kelime ve Kalıp Havuzu</h3>
+        <p>Tekil kelimelere tıklayarak veya fareyle deyim/kalıp seçerek (örn. <em>"dure à cuire"</em>) kişisel çalışma listenize kaydedebilirsiniz.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">⚡</span>
+        <h3>Hızlı Paket Çeviri & Fonetik</h3>
+        <p>Tüm filmi saniyeler içinde Türkçeye çevirir ve her cümlenin altında Türkçe okunuş rehberini otomatik oluşturur.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">💾</span>
+        <h3>Cihazlar Arası JSON Yedekleme</h3>
+        <p>Hesap girişi gerektirmez. Çalışmanızı tek tıkla <code>.json</code> olarak yedekleyip telefonunuza veya başka bir bilgisayara aktarabilirsiniz.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">📥</span>
+        <h3>Notlar ve Word İçin .TXT Çıktısı</h3>
+        <p>Tüm konuşmaları <code>Fransızca - Türkçe - "Okunuş"</code> formatında dışa aktararak iPhone Notlar veya Word'de tekrar yapabilirsiniz.</p>
+      </div>
+    </section>
+
+    <section class="steps-box" id="nasil-calisir">
+      <h2>3 Adımda Çalışma Akışı</h2>
+      <div class="step-list">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div><strong>Altyazı Dosyanızı Yükleyin:</strong> Stüdyoyu açıp bilgisayarınızdaki veya telefonunuzdaki <code>.srt</code> / <code>.vtt</code> dosyasını seçin ya da sürükleyip bırakın.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div><strong>Çevirin, Dinleyin ve İşaretleyin:</strong> <em>⚡ Hızlı Toplu Çeviri</em> ile Türkçe anlamları açın, hoparlör simgesiyle telaffuzu dinleyin, bilmediğiniz kelime ve kalıpları havuza ekleyin.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div><strong>Yedekleyin veya Dışa Aktarın:</strong> İlerlemenizi <code>.json</code> yedeğiyle cihazlar arasında taşıyın ya da <code>.txt</code> notları olarak kaydedin.</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>Tüm veriler yalnızca kendi tarayıcınızda saklanır · Sunucuya dosya yüklenmez.</div>
+      <div class="share-bar">
+        <a id="share-fb" class="share-btn" href="#" target="_blank" rel="noopener">Facebook'ta Paylaş</a>
+        <a id="share-x" class="share-btn" href="#" target="_blank" rel="noopener">X'te Paylaş</a>
+        <a id="share-ig" class="share-btn" href="https://www.instagram.com/" target="_blank" rel="noopener" title="Bağlantıyı kopyalar ve Instagram'ı açar">Instagram'da Paylaş</a>
+        <a id="share-pin" class="share-btn" href="#" target="_blank" rel="noopener">Pinterest'te Paylaş</a>
+      </div>
+      <div class="author-badge">by Orçun AYDIN</div>
+    </footer>
+    <script>
+      (function () {
+        var url = encodeURIComponent(window.location.href);
+        var title = encodeURIComponent(document.title);
+        var fb = document.getElementById("share-fb");
+        var x = document.getElementById("share-x");
+        var pin = document.getElementById("share-pin");
+        var ig = document.getElementById("share-ig");
+        if (fb) fb.href = "https://www.facebook.com/sharer/sharer.php?u=" + url;
+        if (x) x.href = "https://twitter.com/intent/tweet?url=" + url + "&text=" + title;
+        if (pin) pin.href = "https://pinterest.com/pin/create/button/?url=" + url + "&description=" + title;
+        if (ig) {
+          ig.addEventListener("click", function () {
+            if (navigator.clipboard && window.location.href) {
+              navigator.clipboard.writeText(window.location.href).catch(function () {});
+            }
+          });
+        }
+      })();
+    </script>
+  </div>
+</body>
+</html>
